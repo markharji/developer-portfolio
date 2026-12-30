@@ -1,4 +1,4 @@
-import { profile, roles } from "@/data/portfolio";
+import { PROFILE_LINKS, isLive, profile, roles } from "@/data/portfolio";
 import { roleAnchor, sailVar, tenureInMonths } from "@/lib/roles";
 import { HeroSail, type Stripe } from "./HeroSail";
 import { Icon } from "./Icon";
@@ -29,7 +29,7 @@ export function Hero() {
       className="shell grid gap-4 pt-4 lg:grid-cols-12 lg:pt-6"
     >
       <div className="flex flex-col justify-between gap-12 py-8 lg:col-span-7 lg:py-10 lg:pr-10">
-        <h1 id="hero-name" className="type-display text-[clamp(2.25rem,11.2vw,4.5rem)] lg:text-[clamp(3.25rem,5.4vw,5.25rem)]">
+        <h1 id="hero-name" className="type-display text-[clamp(2rem,10.4vw,4.5rem)] lg:text-[clamp(3.25rem,5.4vw,5.25rem)]">
           <StaggerWords text={profile.name} />
         </h1>
         <div>
@@ -53,6 +53,16 @@ export function Hero() {
                 <Icon id="mail" className="size-5" />
                 Email Mark
               </MagneticLink>
+              {isLive(PROFILE_LINKS.resumePdf) && (
+                <MagneticLink
+                  href={PROFILE_LINKS.resumePdf}
+                  className="h-12 rounded-lg bg-raised px-6 font-semibold"
+                  splash={{ color: "var(--sail-green)", ink: "#000" }}
+                >
+                  <Icon id="download" className="size-5" />
+                  Download resume
+                </MagneticLink>
+              )}
             </div>
           </Reveal>
         </div>

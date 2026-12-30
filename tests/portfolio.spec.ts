@@ -154,6 +154,19 @@ test("email button leans toward the pointer and springs back", async ({ page }) 
   await expect.poll(shift).toBeLessThan(0.5);
 });
 
+test("navbar marks the section being read", async ({ page }) => {
+  await page.goto("./");
+  await page.locator("#skills").evaluate((node) => node.scrollIntoView({ behavior: "instant" }));
+  await expect(page.getByRole("navigation", { name: "Main" }).locator("[aria-current]")).toHaveText("Skills");
+});
+
+test("resume can be downloaded from the hero and the footer", async ({ page }) => {
+  await page.goto("./");
+  const links = page.getByRole("link", { name: "Download resume" });
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) expect(await link.getAttribute("href")).toContain("export=download");
+});
+
 test("first Tab stop is the skip link", async ({ page }) => {
   await page.goto("./");
   await page.keyboard.press("Tab");

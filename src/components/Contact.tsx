@@ -6,7 +6,7 @@ import { StaggerWords } from "./motion/StaggerWords";
 const links = [
   { label: "GitHub", url: PROFILE_LINKS.github },
   { label: "LinkedIn", url: PROFILE_LINKS.linkedin },
-  { label: "Resume (PDF)", url: PROFILE_LINKS.resumePdf },
+  { label: "Download resume", url: PROFILE_LINKS.resumePdf },
 ].filter((link) => isLive(link.url));
 
 export function Contact() {

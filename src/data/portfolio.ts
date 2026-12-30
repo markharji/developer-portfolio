@@ -30,7 +30,11 @@ export interface ProjectLinks {
 export const PROFILE_LINKS = {
   github: "https://github.com/markharji",
   linkedin: PLACEHOLDER_URL,
-  resumePdf: PLACEHOLDER_URL,
+  /**
+   * Direct download from Google Drive. The file must stay shared with anyone
+   * who has the link. Upload a new version in Drive to update it here.
+   */
+  resumePdf: "https://drive.google.com/uc?export=download&id=1bbR53B5rvn4qpC8fpvQCVkDKFy8amjXZ",
 } as const satisfies Record<string, string>;
 
 export const PROJECT_LINKS: Record<ProjectId, ProjectLinks> = {

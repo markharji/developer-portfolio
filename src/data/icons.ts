@@ -81,4 +81,5 @@ export type IconId =
   | "decision"
   | "idea"
   | "service"
-  | "mail";
+  | "mail"
+  | "download";
