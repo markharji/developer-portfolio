@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionStyle } from "motion/react";
-import type { PointerEvent, ReactNode } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { Splash, trackSplash } from "./Splash";
 
 interface MagneticLinkProps {
@@ -26,7 +26,7 @@ export function MagneticLink({ href, children, className = "", splash }: Magneti
   const labelX = useTransform(x, (value) => value * 0.4);
   const labelY = useTransform(y, (value) => value * 0.4);
 
-  const style: MotionStyle = { x, y, "--splash-color": splash.color, "--splash-ink": splash.ink };
+  const colors = { "--splash-color": splash.color, "--splash-ink": splash.ink } as CSSProperties;
 
   const attract = (event: PointerEvent<HTMLSpanElement>) => {
     if (reduced || event.pointerType !== "mouse") return;
@@ -42,12 +42,17 @@ export function MagneticLink({ href, children, className = "", splash }: Magneti
 
   return (
     // The padding is the magnetic field. It stays still while the link moves.
-    <span className="-m-3 inline-block max-w-[calc(100%+1.5rem)] p-3" onPointerMove={attract} onPointerLeave={release}>
+    <span
+      className="-m-3 inline-block max-w-[calc(100%+1.5rem)] p-3"
+      style={colors}
+      onPointerMove={attract}
+      onPointerLeave={release}
+    >
       <motion.a
         href={href}
         data-testid="magnetic"
         className={`splash inline-flex max-w-full items-center ${className}`}
-        style={style}
+        style={{ x, y }}
         whileTap={reduced ? undefined : { scale: 0.96 }}
         onPointerEnter={trackSplash}
         onPointerLeave={trackSplash}
