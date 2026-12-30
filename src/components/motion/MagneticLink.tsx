@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionStyle } from "motion/react";
+import type { PointerEvent, ReactNode } from "react";
 import { Splash, trackSplash } from "./Splash";
 
 interface MagneticLinkProps {
@@ -26,6 +26,8 @@ export function MagneticLink({ href, children, className = "", splash }: Magneti
   const labelX = useTransform(x, (value) => value * 0.4);
   const labelY = useTransform(y, (value) => value * 0.4);
 
+  const style: MotionStyle = { x, y, "--splash-color": splash.color, "--splash-ink": splash.ink };
+
   const attract = (event: PointerEvent<HTMLSpanElement>) => {
     if (reduced || event.pointerType !== "mouse") return;
     const box = event.currentTarget.getBoundingClientRect();
@@ -45,7 +47,7 @@ export function MagneticLink({ href, children, className = "", splash }: Magneti
         href={href}
         data-testid="magnetic"
         className={`splash inline-flex max-w-full items-center ${className}`}
-        style={{ x, y, "--splash-color": splash.color, "--splash-ink": splash.ink } as CSSProperties & { x: typeof x; y: typeof y }}
+        style={style}
         whileTap={reduced ? undefined : { scale: 0.96 }}
         onPointerEnter={trackSplash}
         onPointerLeave={trackSplash}
