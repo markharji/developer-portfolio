@@ -19,19 +19,38 @@ export function Timeline({ children }: { children: ReactNode }) {
           style={{ scaleY: reduced ? scrollYProgress : smooth }}
         />
       </div>
-      <ol className="grid gap-16">{children}</ol>
+      <ol className="group/roles grid gap-10 lg:gap-4">{children}</ol>
     </div>
   );
 }
 
-export function TimelineItem({ children, color }: { children: ReactNode; color: string }) {
+interface TimelineItemProps {
+  anchor: string;
+  children: ReactNode;
+  color: string;
+}
+
+/** On desktop, pointing at a role lifts it and quiets the others. */
+export function TimelineItem({ anchor, children, color }: TimelineItemProps) {
   const reduced = useReducedMotion();
 
   return (
-    <li className="relative pl-11 sm:pl-14">
-      <span aria-hidden="true" className="pennant absolute left-0 top-1 h-6 w-5" style={{ background: color }} />
+    <li
+      id={anchor}
+      className="group/role relative scroll-mt-24 pl-11 transition-opacity duration-200 sm:pl-14 lg:py-7 lg:pr-6 lg:group-hover/roles:opacity-45 lg:hover:opacity-100! motion-reduce:transition-none"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-8 right-0 hidden scale-[0.985] rounded-2xl bg-panel opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover/role:scale-100 group-hover/role:opacity-100 motion-reduce:transition-none lg:block"
+      />
+      <span
+        aria-hidden="true"
+        className="pennant absolute left-0 top-1 h-6 w-5 origin-left transition-transform duration-300 ease-out lg:top-8 lg:group-hover/role:scale-150 motion-reduce:transition-none"
+        style={{ background: color }}
+      />
       <motion.div
         data-motion
+        className="relative"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}

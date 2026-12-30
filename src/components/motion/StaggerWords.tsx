@@ -11,11 +11,16 @@ interface StaggerWordsProps {
   className?: string;
   /** Seconds before the first word starts. */
   delay?: number;
+  /** "load" plays on mount; "view" plays the first time it scrolls in. */
+  on?: "load" | "view";
 }
 
+const shown = { opacity: 1, y: "0em" };
+
 /** Reveals text word by word. Screen readers get the sentence in one piece. */
-export function StaggerWords({ text, className, delay = 0 }: StaggerWordsProps) {
+export function StaggerWords({ text, className, delay = 0, on = "load" }: StaggerWordsProps) {
   const reduced = useReducedMotion();
+  const trigger = on === "load" ? { animate: shown } : { whileInView: shown, viewport: { once: true } };
 
   return (
     <span className={className}>
@@ -27,7 +32,7 @@ export function StaggerWords({ text, className, delay = 0 }: StaggerWordsProps) 
               data-motion
               className="inline-block"
               initial={{ opacity: 0, y: "0.45em" }}
-              animate={{ opacity: 1, y: "0em" }}
+              {...trigger}
               transition={
                 reduced
                   ? { duration: 0 }

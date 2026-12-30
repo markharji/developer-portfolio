@@ -3,6 +3,8 @@
  * All facts come from Mark's resume. Edit here; components only render.
  */
 
+import type { IconId } from "./icons";
+
 /* ------------------------------------------------------------------ */
 /* Links: swap placeholders here                                       */
 /* ------------------------------------------------------------------ */
@@ -71,6 +73,8 @@ export interface Role {
   end: YearMonth | "present";
   color: SailColor;
   highlights: readonly string[];
+  /** Tools named in the resume for this role. Names match `skillGroups` to pick up a logo. */
+  tech: readonly string[];
 }
 
 export const PROJECT_CATEGORIES = ["AI", "Cloud", "Frontend", "Data"] as const;
@@ -88,10 +92,17 @@ export interface Project {
   impact: readonly string[];
 }
 
+export interface Skill {
+  name: string;
+  icon: IconId;
+  /** Brand colour, or the sail's yellow for concepts. Left out for black-and-white logos. */
+  color?: `#${string}`;
+}
+
 export interface SkillGroup {
   id: string;
   label: string;
-  skills: readonly string[];
+  skills: readonly Skill[];
 }
 
 export interface Education {
@@ -148,6 +159,7 @@ export const roles: readonly Role[] = [
       "Resolve production defects, manage deployments and tailor client websites with low-code configuration and custom CSS.",
       "Shape requirements and technical roadmaps with stakeholders through sprint planning and backlog refinement.",
     ],
+    tech: ["React", "Vue.js", "MeteorJS", "JavaScript", "TypeScript", "OpenAI API", "Cursor"],
   },
   {
     id: "canapii",
@@ -164,6 +176,7 @@ export const roles: readonly Role[] = [
       "Built and maintained reactive Angular features with RxJS and NgRx, from new work to hotfixes.",
       "Led and contributed to Agile sprint ceremonies.",
     ],
+    tech: ["TypeScript", "Angular", "RxJS", "NgRx", "AWS Lambda", "S3", "DynamoDB", "Cognito", "Amplify", "Chart.js", "Plotly"],
   },
   {
     id: "red-asia",
@@ -180,6 +193,7 @@ export const roles: readonly Role[] = [
       "Orchestrated asynchronous workflows with AWS SQS, Step Functions and GCP.",
       "Built reactive frontends in React and Angular with RxJS, NgRx, Chart.js and Plotly.",
     ],
+    tech: ["React", "Angular", "RxJS", "NgRx", "AWS Lambda", "DynamoDB", "SQS", "Step Functions", "Azure DevOps", "Jest", "Cypress", "Pytest"],
   },
   {
     id: "concentrix",
@@ -195,6 +209,7 @@ export const roles: readonly Role[] = [
       "Automated internal workflows and reporting with custom tools and dashboards on Google Data Studio and GCP.",
       "Developed, scaled and documented global web apps to Google's UI, performance and accessibility standards.",
     ],
+    tech: ["Google Cloud Platform", "Google Data Studio", "SQL"],
   },
   {
     id: "scribe",
@@ -208,6 +223,7 @@ export const roles: readonly Role[] = [
       "Built responsive websites in HTML, CSS, JavaScript and Bootstrap with PHP backends and custom Google Maps API configurations.",
       "Ran the Apache, XAMPP and MySQL environments: monitored uptime, resolved bugs and maintained application and infrastructure security.",
     ],
+    tech: ["PHP", "MySQL", "JavaScript", "Bootstrap", "Google Maps API", "Apache", "XAMPP"],
   },
 ];
 
@@ -334,53 +350,138 @@ export const skillGroups: readonly SkillGroup[] = [
     id: "ai",
     label: "AI and LLMs",
     skills: [
-      "AI Agents", "Multi-Agent Workflows", "LangChain", "LangGraph", "Retrieval-Augmented Generation",
-      "OpenAI API", "Anthropic Claude API", "Prompt Engineering", "Structured Outputs & Function Calling",
-      "Model Context Protocol", "Embeddings & Hybrid Search", "LLM Evaluation & Guardrails",
+      { name: "AI Agents", icon: "agent", color: "#f5b82e" },
+      { name: "Multi-Agent Workflows", icon: "multiagent", color: "#f5b82e" },
+      { name: "LangChain", icon: "langchain" },
+      { name: "LangGraph", icon: "langgraph" },
+      { name: "Retrieval-Augmented Generation", icon: "rag", color: "#f5b82e" },
+      { name: "OpenAI API", icon: "openai" },
+      { name: "Anthropic Claude API", icon: "anthropic" },
+      { name: "Prompt Engineering", icon: "prompt", color: "#f5b82e" },
+      { name: "Structured Outputs & Function Calling", icon: "structured", color: "#f5b82e" },
+      { name: "Model Context Protocol", icon: "mcp" },
+      { name: "Embeddings & Hybrid Search", icon: "embeddings", color: "#f5b82e" },
+      { name: "LLM Evaluation & Guardrails", icon: "guardrails", color: "#f5b82e" },
     ],
   },
   {
     id: "frontend",
     label: "Frontend",
-    skills: ["React", "Next.js", "Angular (9-11+)", "Vue.js", "TypeScript", "JavaScript", "RxJS", "NgRx", "Chart.js", "Plotly"],
+    skills: [
+      { name: "React", icon: "react", color: "#61dafb" },
+      { name: "Next.js", icon: "nextjs" },
+      { name: "Angular (9-11+)", icon: "angular", color: "#dd0031" },
+      { name: "Vue.js", icon: "vue", color: "#4fc08d" },
+      { name: "TypeScript", icon: "typescript", color: "#3178c6" },
+      { name: "JavaScript", icon: "javascript", color: "#f7df1e" },
+      { name: "RxJS", icon: "rxjs", color: "#b7178c" },
+      { name: "NgRx", icon: "ngrx", color: "#ba2bd2" },
+      { name: "Chart.js", icon: "chartjs", color: "#ff6384" },
+      { name: "Plotly", icon: "plotly", color: "#7a76ff" },
+    ],
   },
   {
     id: "styling",
     label: "UI and styling",
-    skills: ["Tailwind CSS", "Material UI", "Vuetify", "Mantine", "shadcn/ui", "Bootstrap", "HTML5", "CSS3"],
+    skills: [
+      { name: "Tailwind CSS", icon: "tailwind", color: "#06b6d4" },
+      { name: "Material UI", icon: "mui", color: "#007fff" },
+      { name: "Vuetify", icon: "vuetify", color: "#1867c0" },
+      { name: "Mantine", icon: "mantine", color: "#339af0" },
+      { name: "shadcn/ui", icon: "shadcn" },
+      { name: "Bootstrap", icon: "bootstrap", color: "#7952b3" },
+      { name: "HTML5", icon: "html5", color: "#e34f26" },
+      { name: "CSS3", icon: "css", color: "#663399" },
+    ],
   },
   {
     id: "backend",
     label: "Backend",
-    skills: ["Node.js", "Express.js", "FastAPI", "MeteorJS", "Python", "PHP", "RESTful APIs", "Serverless Framework"],
+    skills: [
+      { name: "Node.js", icon: "nodejs", color: "#5fa04e" },
+      { name: "Express.js", icon: "express" },
+      { name: "FastAPI", icon: "fastapi", color: "#009688" },
+      { name: "MeteorJS", icon: "meteor", color: "#de4f4f" },
+      { name: "Python", icon: "python", color: "#3776ab" },
+      { name: "PHP", icon: "php", color: "#777bb4" },
+      { name: "RESTful APIs", icon: "api", color: "#f5b82e" },
+      { name: "Serverless Framework", icon: "serverless", color: "#fd5750" },
+    ],
   },
   {
     id: "data",
     label: "Databases",
-    skills: ["PostgreSQL", "pgvector", "MySQL", "MongoDB", "DynamoDB", "Pinecone", "Chroma", "FAISS", "Weaviate", "SQL", "NoSQL"],
+    skills: [
+      { name: "PostgreSQL", icon: "postgresql", color: "#4169e1" },
+      { name: "pgvector", icon: "postgresql", color: "#4169e1" },
+      { name: "MySQL", icon: "mysql", color: "#4479a1" },
+      { name: "MongoDB", icon: "mongodb", color: "#47a248" },
+      { name: "DynamoDB", icon: "database", color: "#ff9900" },
+      { name: "Pinecone", icon: "vectordb", color: "#f5b82e" },
+      { name: "Chroma", icon: "vectordb", color: "#f5b82e" },
+      { name: "FAISS", icon: "similarity", color: "#f5b82e" },
+      { name: "Weaviate", icon: "vectordb", color: "#f5b82e" },
+      { name: "SQL", icon: "sql", color: "#f5b82e" },
+      { name: "NoSQL", icon: "table", color: "#f5b82e" },
+    ],
   },
   {
     id: "cloud",
     label: "Cloud and CI/CD",
     skills: [
-      "AWS Lambda", "S3", "Amplify", "Cognito", "IAM", "SQS", "Step Functions", "CodeBuild", "CodePipeline",
-      "CodeArtifact", "Google Cloud Platform", "Database Schema Design", "Google Data Studio", "Azure DevOps Pipelines", "CI/CD Automation",
+      { name: "AWS Lambda", icon: "lambda", color: "#ff9900" },
+      { name: "S3", icon: "bucket", color: "#ff9900" },
+      { name: "Amplify", icon: "amplify", color: "#ff9900" },
+      { name: "Cognito", icon: "identity", color: "#ff9900" },
+      { name: "IAM", icon: "key", color: "#ff9900" },
+      { name: "SQS", icon: "queue", color: "#ff9900" },
+      { name: "Step Functions", icon: "steps", color: "#ff9900" },
+      { name: "CodeBuild", icon: "build", color: "#ff9900" },
+      { name: "CodePipeline", icon: "pipeline", color: "#ff9900" },
+      { name: "CodeArtifact", icon: "artifact", color: "#ff9900" },
+      { name: "Google Cloud Platform", icon: "gcp", color: "#4285f4" },
+      { name: "Database Schema Design", icon: "schema", color: "#f5b82e" },
+      { name: "Google Data Studio", icon: "dashboard", color: "#4285f4" },
+      { name: "Azure DevOps Pipelines", icon: "azuredevops", color: "#0078d4" },
+      { name: "CI/CD Automation", icon: "cicd", color: "#f5b82e" },
     ],
   },
   {
     id: "testing",
     label: "Testing and monitoring",
-    skills: ["Cypress", "Jest", "Pytest", "LangSmith", "Sentry", "Amplitude"],
+    skills: [
+      { name: "Cypress", icon: "cypress", color: "#69d3a7" },
+      { name: "Jest", icon: "jest", color: "#c21325" },
+      { name: "Pytest", icon: "pytest", color: "#0a9edc" },
+      { name: "LangSmith", icon: "trace", color: "#f5b82e" },
+      { name: "Sentry", icon: "sentry" },
+      { name: "Amplitude", icon: "analytics", color: "#1e61f0" },
+    ],
   },
   {
     id: "tools",
     label: "Tools",
-    skills: ["Cursor", "Claude", "Claude Code", "Git", "GitHub", "Bitbucket", "Apache", "XAMPP"],
+    skills: [
+      { name: "Cursor", icon: "cursor" },
+      { name: "Claude", icon: "claude", color: "#d97757" },
+      { name: "Claude Code", icon: "claudecode", color: "#d97757" },
+      { name: "Git", icon: "git", color: "#f05032" },
+      { name: "GitHub", icon: "github" },
+      { name: "Bitbucket", icon: "bitbucket", color: "#0052cc" },
+      { name: "Apache", icon: "apache", color: "#d22128" },
+      { name: "XAMPP", icon: "xampp", color: "#fb7a24" },
+    ],
   },
   {
     id: "practice",
     label: "Ways of working",
-    skills: ["Agile", "Project Management", "Decision-Making", "Innovation", "Service Focus"],
+    skills: [
+      { name: "Agile", icon: "agile", color: "#f5b82e" },
+      { name: "Project Management", icon: "planning", color: "#f5b82e" },
+      { name: "Decision-Making", icon: "decision", color: "#f5b82e" },
+      { name: "Innovation", icon: "idea", color: "#f5b82e" },
+      { name: "Service Focus", icon: "service", color: "#f5b82e" },
+    ],
   },
 ];
 

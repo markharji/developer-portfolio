@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
 import { PROJECT_CATEGORIES, projects, type Project, type ProjectCategory } from "@/data/portfolio";
 import { getRole, sailVar } from "@/lib/roles";
+import { StaggerWords } from "./motion/StaggerWords";
 import { ProjectDrawer } from "./ProjectDrawer";
 
 type Filter = "All" | ProjectCategory;
@@ -36,7 +37,7 @@ export function Projects() {
     <section id="work" aria-labelledby="work-title" className="shell pt-28 lg:pt-40">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <h2 id="work-title" className="type-display text-[clamp(2.25rem,5vw,4rem)]">
-          Selected work
+          <StaggerWords text="Selected work" on="view" />
         </h2>
         <div role="group" aria-label="Filter projects by area" className="flex flex-wrap gap-2">
           {filters.map((item) => (

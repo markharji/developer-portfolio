@@ -101,6 +101,40 @@ test("skill tabs move with the arrow keys", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "Ways of working" })).toHaveAttribute("aria-selected", "true");
 });
 
+test("longer roles unfold and fold again", async ({ page }) => {
+  await page.goto("./");
+  const role = page.locator("#role-resman");
+  await role.getByRole("button", { name: "Show 2 more about ResMan" }).click();
+  await expect(role.getByText("Shape requirements and technical roadmaps")).toBeVisible();
+  await role.getByRole("button", { name: "Show less about ResMan" }).click();
+  await expect(role.getByText("Shape requirements and technical roadmaps")).toHaveCount(0);
+});
+
+test("every skill has an icon in the sprite", async ({ page, request }) => {
+  await page.goto("./");
+  const sprite = await (await request.get("skill-icons.svg")).text();
+  for (const tab of await page.getByRole("tab").all()) {
+    await tab.click();
+    const refs = await page.locator("#skill-panel use").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") ?? ""));
+    expect(refs.length).toBeGreaterThan(0);
+    for (const ref of refs) expect(sprite).toContain(`id="${ref.split("#")[1]}"`);
+  }
+});
+
+test("email button leans toward the pointer and springs back", async ({ page }) => {
+  await page.goto("./");
+  const button = page.getByRole("link", { name: "Email Mark" });
+  await expect(button).toBeVisible();
+  await page.waitForTimeout(2200);
+  const shift = () => button.evaluate((node) => Math.abs(new DOMMatrix(getComputedStyle(node).transform).e));
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width - 6, box.y + box.height / 2, { steps: 5 });
+  await expect.poll(shift).toBeGreaterThan(8);
+  await page.mouse.move(5, 5);
+  await expect.poll(shift).toBeLessThan(0.5);
+});
+
 test("first Tab stop is the skip link", async ({ page }) => {
   await page.goto("./");
   await page.keyboard.press("Tab");

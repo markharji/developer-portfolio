@@ -27,3 +27,5 @@ export function getRole(id: RoleId): Role {
 }
 
 export const sailVar = (color: SailColor): string => `var(--sail-${color})`;
+
+export const roleAnchor = (id: RoleId): string => `role-${id}`;

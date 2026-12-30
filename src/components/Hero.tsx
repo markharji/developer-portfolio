@@ -1,6 +1,8 @@
 import { profile, roles } from "@/data/portfolio";
-import { sailVar, tenureInMonths } from "@/lib/roles";
+import { roleAnchor, sailVar, tenureInMonths } from "@/lib/roles";
 import { HeroSail, type Stripe } from "./HeroSail";
+import { Icon } from "./Icon";
+import { MagneticLink } from "./motion/MagneticLink";
 import { Reveal } from "./motion/Reveal";
 import { StaggerWords, WORD_STAGGER } from "./motion/StaggerWords";
 
@@ -14,7 +16,7 @@ export function Hero() {
   const now = new Date();
   const stripes: Stripe[] = [...roles].reverse().map((role) => {
     const months = tenureInMonths(role, now);
-    return { id: role.id, company: role.company, months, tenure: formatTenure(months), color: sailVar(role.color) };
+    return { id: role.id, anchor: roleAnchor(role.id), company: role.company, months, tenure: formatTenure(months), color: sailVar(role.color) };
   });
 
   const headlineDelay = profile.name.split(" ").length * WORD_STAGGER;
@@ -42,12 +44,14 @@ export function Hero() {
               >
                 See the work
               </a>
-              <a
+              <MagneticLink
                 href={`mailto:${profile.email}`}
-                className="flex h-12 items-center rounded-lg bg-raised px-6 font-semibold hover:brightness-110"
+                className="h-12 rounded-lg bg-raised px-6 font-semibold"
+                splash={{ color: "var(--sail-marigold)", ink: "#0b2529" }}
               >
+                <Icon id="mail" className="size-5" />
                 Email Mark
-              </a>
+              </MagneticLink>
             </div>
           </Reveal>
         </div>

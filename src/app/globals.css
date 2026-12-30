@@ -120,3 +120,44 @@
 @utility pennant {
   clip-path: polygon(0 22%, 100% 0, 88% 100%, 8% 92%);
 }
+
+/* Colour that spreads from where the pointer enters. Pair with <Splash />. */
+@utility splash {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--splash-ink);
+    /* Text flips once the colour has reached it. */
+    transition: color 0s 90ms;
+  }
+
+  &:hover > [data-splash],
+  &:focus-visible > [data-splash] {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@utility splash-fill {
+  position: absolute;
+  z-index: -1;
+  left: var(--splash-x, 50%);
+  top: var(--splash-y, 50%);
+  width: 240%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: var(--splash-color);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
