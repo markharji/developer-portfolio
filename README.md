@@ -27,3 +27,8 @@ Links still set to `PLACEHOLDER_URL` are hidden on the site. Replace them in `PR
 Pushing to `main` runs `.github/workflows/deploy.yml`, which type-checks, builds, runs the browser
 checks and publishes to GitHub Pages. The deploy only happens if every check passes.
 Repository setting needed once: Settings, Pages, Source: GitHub Actions.
+
+### Deploy without GitHub Actions
+
+`npm run deploy` builds the static site on your machine and pushes it to the `gh-pages` branch.
+To serve that branch: Settings, Pages, Source: Deploy from a branch, `gh-pages`, `/ (root)`.

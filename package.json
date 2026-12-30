@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "next typegen && tsc --noEmit",
+    "deploy": "node scripts/deploy-pages.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
