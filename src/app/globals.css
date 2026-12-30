@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* Tokens: petrol water, five sailcloth colours. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0b2529;
+  --panel: #12353b;
+  --panel-raised: #1a444b;
+  --ink: #f1f4ec;
+  --ink-soft: #a9c1be;
+  --line: #2b565d;
+  --focus: #f5b82e;
+  --sail-marigold: #f5b82e;
+  --sail-rose: #d9487d;
+  --sail-red: #e84f33;
+  --sail-green: #3fae74;
+  --sail-shell: #f1efe3;
+  --lift: 0 24px 48px -20px rgb(2 14 16 / 0.75);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --ground: #e3ece8;
+  --panel: #f8fbf9;
+  --panel-raised: #d3e0da;
+  --ink: #0b2529;
+  --ink-soft: #40605f;
+  --line: #b3c8c1;
+  --focus: #0b2529;
+  --sail-shell: #14474f;
+  --lift: 0 24px 48px -24px rgb(11 37 41 / 0.4);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--panel-raised);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-marigold: var(--sail-marigold);
+  --color-deep: #0b2529;
+  --font-sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    /* Motion's useScroll measures targets against a positioned container. */
+    position: relative;
+    background: var(--ground);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--sail-marigold);
+    color: #0b2529;
+  }
+}
+
+/* Archivo's width axis carries the hierarchy: wide for display, normal for text. */
+@utility type-display {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+@utility type-heading {
+  font-stretch: 112%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+/* The slanted top edge of a sail, used as a small role marker. */
+@utility pennant {
+  clip-path: polygon(0 22%, 100% 0, 88% 100%, 8% 92%);
+}

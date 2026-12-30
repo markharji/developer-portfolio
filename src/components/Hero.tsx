@@ -1,0 +1,58 @@
+import { profile, roles } from "@/data/portfolio";
+import { sailVar, tenureInMonths } from "@/lib/roles";
+import { HeroSail, type Stripe } from "./HeroSail";
+import { Reveal } from "./motion/Reveal";
+import { StaggerWords, WORD_STAGGER } from "./motion/StaggerWords";
+
+function formatTenure(months: number): string {
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  return [years && `${years} yr`, rest && `${rest} mo`].filter(Boolean).join(" ");
+}
+
+export function Hero() {
+  const now = new Date();
+  const stripes: Stripe[] = [...roles].reverse().map((role) => {
+    const months = tenureInMonths(role, now);
+    return { id: role.id, company: role.company, months, tenure: formatTenure(months), color: sailVar(role.color) };
+  });
+
+  const headlineDelay = profile.name.split(" ").length * WORD_STAGGER;
+  const supportDelay = headlineDelay + profile.headline.split(" ").length * WORD_STAGGER + 0.15;
+
+  return (
+    <section
+      aria-labelledby="hero-name"
+      className="shell grid gap-4 pt-4 lg:grid-cols-12 lg:pt-6"
+    >
+      <div className="flex flex-col justify-between gap-12 py-8 lg:col-span-7 lg:py-10 lg:pr-10">
+        <h1 id="hero-name" className="type-display text-[clamp(2.75rem,12.5vw,4.5rem)] lg:text-[clamp(4rem,6.6vw,6.25rem)]">
+          <StaggerWords text={profile.name} />
+        </h1>
+        <div>
+          <p className="type-heading max-w-[24ch] text-[clamp(1.5rem,2.5vw,2.25rem)]">
+            <StaggerWords text={profile.headline} delay={headlineDelay} />
+          </p>
+          <Reveal on="load" delay={supportDelay} className="mt-6">
+            <p className="max-w-[56ch] text-soft">{profile.summary}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="#work"
+                className="flex h-12 items-center rounded-lg bg-marigold px-6 font-semibold text-deep hover:brightness-110"
+              >
+                See the work
+              </a>
+              <a
+                href={`mailto:${profile.email}`}
+                className="flex h-12 items-center rounded-lg bg-raised px-6 font-semibold hover:brightness-110"
+              >
+                Email Mark
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+      <HeroSail stripes={stripes} />
+    </section>
+  );
+}

@@ -1,0 +1,124 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** Collects anything the browser complains about while a test runs. */
+function watchConsole(page: Page): string[] {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  return problems;
+}
+
+async function scrollThrough(page: Page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y <= height; y += 300) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(60);
+  }
+}
+
+test("loads clean, fits the viewport and reveals everything on scroll", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("./");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Mark Harji Quine Mating");
+  await scrollThrough(page);
+  await expect
+    .poll(() =>
+      page.locator("[data-motion]").evaluateAll((nodes) => nodes.filter((n) => getComputedStyle(n).opacity !== "1").length),
+    )
+    .toBe(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  expect(problems).toEqual([]);
+});
+
+test("scroll progress and timeline fill follow the page", async ({ page }) => {
+  await page.goto("./");
+  const scale = (id: string, axis: "a" | "d") =>
+    page.getByTestId(id).evaluate((node, key) => {
+      const { transform } = getComputedStyle(node);
+      return transform === "none" ? 1 : new DOMMatrix(transform)[key];
+    }, axis);
+  await expect.poll(() => scale("scroll-progress", "a")).toBeLessThan(0.05);
+  await expect.poll(() => scale("timeline-fill", "d")).toBeLessThan(0.05);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect.poll(() => scale("scroll-progress", "a")).toBeGreaterThan(0.95);
+  await expect.poll(() => scale("timeline-fill", "d")).toBeGreaterThan(0.95);
+});
+
+test("theme toggle works and is remembered", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("project filter narrows the grid", async ({ page }) => {
+  await page.goto("./");
+  const cards = page.locator("#work li");
+  await expect(cards).toHaveCount(6);
+  await page.getByRole("button", { name: "AI", exact: true }).click();
+  await expect(cards).toHaveCount(1);
+  await page.getByRole("button", { name: "Data", exact: true }).click();
+  await expect(cards).toHaveCount(2);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(cards).toHaveCount(6);
+});
+
+test("case-study drawer opens, holds focus and closes from the keyboard", async ({ page }) => {
+  const problems = watchConsole(page);
+  await page.goto("./");
+  const opener = page.getByRole("button", { name: "Serverless microservices with automated delivery" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  for (const name of ["Problem", "Architecture", "Stack", "Impact"]) {
+    await expect(dialog.getByRole("heading", { name })).toBeVisible();
+  }
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => Boolean(document.activeElement?.closest("#site")))).toBe(false);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test("skill tabs move with the arrow keys", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("tab", { name: "AI and LLMs" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Frontend" })).toBeFocused();
+  await expect(page.getByRole("tabpanel")).toContainText("Next.js");
+  await page.keyboard.press("End");
+  await expect(page.getByRole("tab", { name: "Ways of working" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("first Tab stop is the skip link", async ({ page }) => {
+  await page.goto("./");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+});
+
+test.describe("reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("content shows without parallax or console noise", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("./");
+    await expect(page.getByRole("link", { name: "See the work" })).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+    await page.waitForTimeout(200);
+    const transform = await page.getByTestId("hero-visual").evaluate((node) => getComputedStyle(node).transform);
+    expect(transform).toBe("none");
+    await scrollThrough(page);
+    expect(problems).toEqual([]);
+  });
+});
