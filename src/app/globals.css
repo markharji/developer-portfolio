@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens: petrol water, five sailcloth colours. */
+/* Tokens: deep water by night, morning sky by day, five sailcloth colours. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -21,15 +21,15 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --ground: #e3ece8;
-  --panel: #f8fbf9;
-  --panel-raised: #d3e0da;
-  --ink: #0b2529;
-  --ink-soft: #40605f;
-  --line: #b3c8c1;
-  --focus: #0b2529;
-  --sail-shell: #14474f;
-  --lift: 0 24px 48px -24px rgb(11 37 41 / 0.4);
+  --ground: #c3dcf5;
+  --panel: #edf5fd;
+  --panel-raised: #a2c6ea;
+  --ink: #0d2138;
+  --ink-soft: #36506e;
+  --line: #83aed8;
+  --focus: #0d2138;
+  --sail-shell: #173f6b;
+  --lift: 0 24px 48px -24px rgb(13 33 56 / 0.45);
 }
 
 @theme inline {

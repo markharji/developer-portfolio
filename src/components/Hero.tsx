@@ -28,7 +28,7 @@ export function Hero() {
       className="shell grid gap-4 pt-4 lg:grid-cols-12 lg:pt-6"
     >
       <div className="flex flex-col justify-between gap-12 py-8 lg:col-span-7 lg:py-10 lg:pr-10">
-        <h1 id="hero-name" className="type-display text-[clamp(2.75rem,12.5vw,4.5rem)] lg:text-[clamp(4rem,6.6vw,6.25rem)]">
+        <h1 id="hero-name" className="type-display text-[clamp(2.25rem,11.2vw,4.5rem)] lg:text-[clamp(3.25rem,5.4vw,5.25rem)]">
           <StaggerWords text={profile.name} />
         </h1>
         <div>
