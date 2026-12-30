@@ -2,9 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Fragment } from "react";
+import { WORD_DURATION, WORD_STAGGER } from "./timing";
 
-export const WORD_DURATION = 0.55;
-export const WORD_STAGGER = 0.05;
 
 interface StaggerWordsProps {
   text: string;

@@ -33,6 +33,25 @@ test("loads clean, fits the viewport and reveals everything on scroll", async ({
   expect(problems).toEqual([]);
 });
 
+test("hero plays in order: name, headline, then buttons", async ({ page }) => {
+  await page.goto("./", { waitUntil: "commit" });
+  const order = await page.evaluate(async () => {
+    const opacity = (node: Element | null | undefined) => (node ? Number(getComputedStyle(node).opacity) : 0);
+    const started: string[] = [];
+    while (started.length < 3) {
+      await new Promise(requestAnimationFrame);
+      const parts: [string, Element | null | undefined][] = [
+        ["name", document.querySelector("h1 [data-motion]")],
+        ["headline", document.querySelector("h1 + div p [data-motion]")],
+        ["buttons", document.querySelector('a[href="#work"].bg-marigold')?.closest("[data-motion]")],
+      ];
+      for (const [label, node] of parts) if (!started.includes(label) && opacity(node) > 0.3) started.push(label);
+    }
+    return started;
+  });
+  expect(order).toEqual(["name", "headline", "buttons"]);
+});
+
 test("scroll progress and timeline fill follow the page", async ({ page }) => {
   await page.goto("./");
   const scale = (id: string, axis: "a" | "d") =>

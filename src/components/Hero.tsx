@@ -4,7 +4,8 @@ import { HeroSail, type Stripe } from "./HeroSail";
 import { Icon } from "./Icon";
 import { MagneticLink } from "./motion/MagneticLink";
 import { Reveal } from "./motion/Reveal";
-import { StaggerWords, WORD_STAGGER } from "./motion/StaggerWords";
+import { StaggerWords } from "./motion/StaggerWords";
+import { WORD_STAGGER } from "./motion/timing";
 
 function formatTenure(months: number): string {
   const years = Math.floor(months / 12);
