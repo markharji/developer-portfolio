@@ -29,10 +29,10 @@ function TechTags({ names }: { names: readonly string[] }) {
 
 export function Experience() {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="shell pt-28 lg:pt-40">
+    <section id="experience" aria-labelledby="experience-title" className="shell pt-24 lg:pt-32">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-          <h2 id="experience-title" className="type-display text-[clamp(2.25rem,4.4vw,3.5rem)]">
+          <h2 id="experience-title" className="type-display text-section">
             <StaggerWords text="Experience" on="view" />
           </h2>
           <RoleNav
@@ -44,12 +44,12 @@ export function Experience() {
             {roles.map((role) => (
               <TimelineItem key={role.id} anchor={roleAnchor(role.id)} color={sailVar(role.color)}>
                 <div className="grid gap-x-6 gap-y-1 xl:grid-cols-[8.5rem_1fr]">
-                  <p className="text-[0.9375rem] text-soft xl:pt-1.5">{formatRange(role)}</p>
+                  <p className="text-small text-soft">{formatRange(role)}</p>
                   <div>
-                    <h3 className="type-heading text-[clamp(1.375rem,2.2vw,1.75rem)]">
+                    <h3 className="type-heading text-card">
                       {role.title}, {role.company}
                     </h3>
-                    <p className="mt-2 text-soft">
+                    <p className="mt-1 text-small text-soft">
                       {role.context ? `${role.context}. ${role.location}` : role.location}
                     </p>
                     <RoleHighlights company={role.company} highlights={role.highlights} />

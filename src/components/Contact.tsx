@@ -20,17 +20,17 @@ export function Contact() {
   const night = { "--sail-shell": "#f1efe3", "--focus": "#f5b82e" } as CSSProperties;
 
   return (
-    <footer id="contact" className="shell scroll-mt-20 pb-8 pt-28 lg:pt-40">
+    <footer id="contact" className="shell scroll-mt-20 pb-8 pt-24 lg:pt-32">
       <div className="overflow-hidden rounded-3xl bg-sea text-[#f1f4ec]" style={night}>
-        <div className="grid gap-x-12 gap-y-12 p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
+        <div className="grid gap-x-12 gap-y-12 p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
           <div className="lg:col-span-7">
-            <h2 className="type-display max-w-[12ch] text-[clamp(2.5rem,6vw,5rem)]">
+            <h2 className="type-display text-section">
               <StaggerWords text="Have something to build?" on="view" />
             </h2>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <MagneticLink
                 href={`mailto:${profile.email}`}
-                className="min-h-14 rounded-xl bg-marigold px-5 text-[clamp(1rem,1.7vw,1.25rem)] font-semibold text-deep sm:px-6"
+                className="min-h-14 rounded-xl bg-marigold px-5 text-base sm:text-lg font-semibold text-deep sm:px-6"
                 splash={{ color: "#f1f4ec", ink: "#0b2529" }}
               >
                 <Icon id="mail" className="size-6 shrink-0" />
@@ -44,10 +44,10 @@ export function Contact() {
               <li key={link.label}>
                 <a
                   href={link.url}
-                  className="group -mx-4 flex min-h-16 items-center gap-4 rounded-xl px-4 hover:bg-white/10 active:bg-white/15"
+                  className="group -mx-4 flex min-h-14 items-center gap-4 rounded-xl px-4 hover:bg-white/10 active:bg-white/15"
                 >
                   <Icon id={link.icon} className="size-6 shrink-0" />
-                  <span className="type-heading text-xl">{link.label}</span>
+                  <span className="type-heading text-card">{link.label}</span>
                   <span className="ml-auto text-[#b9cdca]">{link.detail}</span>
                 </a>
               </li>
@@ -56,7 +56,7 @@ export function Contact() {
         </div>
         <HomewardBoat stripes={sailStripes(new Date())} />
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[0.9375rem] text-soft">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-small text-soft">
         <p>
           {profile.name}, {profile.location}
         </p>

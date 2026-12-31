@@ -24,7 +24,9 @@
   /* How much of a role's colour its cards take on. */
   --tint: 0%;
   --tint-base: var(--panel);
-  --glass-tint: rgb(18 53 59 / 0.56);
+  --glass-tint: rgb(18 53 59 / 0.36);
+  /* Dimming what is behind keeps the pale links readable over bright panels. */
+  --glass-filter: blur(20px) saturate(1.9) brightness(0.7);
   --glass-edge: 0.18;
   --glass-ring: rgb(255 255 255 / 0.07);
 }
@@ -45,7 +47,8 @@
   --tint: 15%;
   --tint-base: #ffffff;
   --lift: 0 24px 48px -24px rgb(11 37 41 / 0.32);
-  --glass-tint: rgb(255 255 255 / 0.62);
+  --glass-tint: rgb(255 255 255 / 0.5);
+  --glass-filter: blur(20px) saturate(1.9) brightness(1.12);
   --glass-edge: 0.9;
   --glass-ring: rgb(11 37 41 / 0.09);
 }
@@ -60,6 +63,12 @@
   --color-sea: var(--sea);
   --color-marigold: var(--sail-marigold);
   --color-deep: #0b2529;
+  /* Type scale. Five roles; pick by purpose, not by size. */
+  --text-name: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
+  --text-section: clamp(1.5rem, 1.35rem + 0.7vw, 2rem);
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+  --text-card: 1.1875rem;
+  --text-small: 0.9375rem;
   --font-sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
 }
 
@@ -80,8 +89,8 @@
     background: var(--ground);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-size: 1rem;
+    line-height: 1.65;
   }
 
   h1,
@@ -115,17 +124,17 @@
 
 /* Archivo's width axis carries the hierarchy: wide for display, normal for text. */
 @utility type-display {
-  font-stretch: 125%;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.98;
+  font-stretch: 115%;
+  font-weight: 750;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
 }
 
 @utility type-heading {
-  font-stretch: 112%;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
+  font-stretch: 106%;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
 }
 
 @utility shell {
@@ -216,10 +225,10 @@
   scrollbar-width: none;
 }
 
-/* Frosted bar. Mostly opaque so links stay readable over any section. */
+/* Frosted glass: blurs, tints and brightens or dims whatever scrolls behind it. */
 @utility glass {
   background: var(--glass-tint);
-  backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: var(--glass-filter);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / var(--glass-edge)),
     0 0 0 1px var(--glass-ring),
@@ -228,5 +237,29 @@
   @media (prefers-reduced-transparency: reduce) {
     background: var(--panel);
     backdrop-filter: none;
+  }
+}
+
+/* Light that follows the mouse in the dark theme. */
+@utility spotlight {
+  --size: 46rem;
+  position: fixed;
+  z-index: 20;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(122 214 209 / 0.15), rgb(122 214 209 / 0.05) 55%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+
+  &[data-on] {
+    opacity: 1;
+  }
+
+  [data-theme="light"] & {
+    display: none;
   }
 }

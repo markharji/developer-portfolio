@@ -24,8 +24,8 @@ export function Impact() {
     <section aria-label="Impact" className="shell grid gap-4 pt-4 md:grid-cols-12">
       <div className="grid gap-8 rounded-3xl bg-panel p-6 sm:p-8 md:col-span-7 md:row-span-2">
         <div>
-          <p className="type-display text-[clamp(3.5rem,8vw,6.5rem)]">{uptime.value}</p>
-          <p className="mt-3 max-w-[34ch] text-soft">{uptime.label}</p>
+          <p className="type-display text-[clamp(2.5rem,2rem+2.2vw,3.75rem)] tabular-nums">{uptime.value}</p>
+          <p className="mt-2 max-w-[34ch] text-soft">{uptime.label}</p>
         </div>
         <div className="relative self-end overflow-hidden">
           <UptimeField />
@@ -35,8 +35,8 @@ export function Impact() {
       </div>
       <div className="flex flex-col justify-between gap-8 rounded-3xl bg-panel p-6 sm:p-8 md:col-span-5">
         <div>
-          <p className="type-display text-5xl">{coverage.value}</p>
-          <p className="mt-3 max-w-[34ch] text-soft">{coverage.label}</p>
+          <p className="type-display text-section">{coverage.value}</p>
+          <p className="mt-2 max-w-[34ch] text-soft">{coverage.label}</p>
         </div>
         <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-raised">
           <div className="h-full" style={{ width: `${coverage.percent}%` }}>
@@ -45,8 +45,8 @@ export function Impact() {
         </div>
       </div>
       <div className="rounded-3xl bg-marigold p-6 text-deep sm:p-8 md:col-span-5">
-        <p className="type-display text-5xl">{experience.value}</p>
-        <p className="mt-3 max-w-[34ch]">{experience.label}</p>
+        <p className="type-display text-section">{experience.value}</p>
+        <p className="mt-2 max-w-[34ch]">{experience.label}</p>
       </div>
     </section>
   );

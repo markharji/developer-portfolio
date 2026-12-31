@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { skillGroups, type Skill } from "@/data/portfolio";
 import { inkOn } from "@/lib/color";
 import { CONCEPT_COLOR, logoColor } from "@/lib/skills";
@@ -15,9 +15,35 @@ const PANEL_ID = "skill-panel";
 /** Widest row that divides the tiles evenly, so no group ends on stragglers. */
 const columnsFor = (count: number) => [6, 5, 4].find((columns) => count % columns === 0) ?? 6;
 
+/** Furthest a card leans, in degrees. */
+const MAX_TILT = 14;
+const tiltSpring = { stiffness: 260, damping: 18, mass: 0.6 };
+
 function SkillTile({ skill, index }: { skill: Skill; index: number }) {
   const reduced = useReducedMotion();
   const color = skill.color ?? CONCEPT_COLOR;
+  const colors = {
+    "--splash-color": color,
+    "--splash-ink": inkOn(color),
+    "--logo": logoColor(skill.color),
+  } as CSSProperties;
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const rotateX = useSpring(tiltX, tiltSpring);
+  const rotateY = useSpring(tiltY, tiltSpring);
+
+  // Measured on the list item, which stays flat, so the card cannot tilt
+  // itself out from under the pointer.
+  const tilt = (event: PointerEvent<HTMLLIElement>) => {
+    if (reduced || event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    tiltX.set((0.5 - (event.clientY - box.top) / box.height) * MAX_TILT);
+    tiltY.set(((event.clientX - box.left) / box.width - 0.5) * MAX_TILT);
+  };
+  const level = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
 
   return (
     <motion.li
@@ -27,19 +53,23 @@ function SkillTile({ skill, index }: { skill: Skill; index: number }) {
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 22, delay: index * 0.03 }}
+      onPointerMove={tilt}
+      onPointerLeave={level}
     >
-      <div
-        className="splash flex min-h-34 w-full flex-col justify-between gap-5 rounded-2xl bg-panel p-4 sm:min-h-40 sm:p-5"
-        style={{ "--splash-color": color, "--splash-ink": inkOn(color), "--logo": logoColor(skill.color) } as CSSProperties}
-        onPointerEnter={trackSplash}
-        onPointerLeave={trackSplash}
-        onClick={tapSplash}
-      >
-        <Splash />
-        <span data-logo className="w-fit">
-          <Icon id={skill.icon} className="size-9 sm:size-11" />
-        </span>
-        <span className="font-semibold leading-snug [overflow-wrap:anywhere]">{skill.name}</span>
+      <div className="flex w-full" style={colors}>
+        <motion.div
+          className="splash flex min-h-30 w-full flex-col justify-between gap-5 rounded-2xl bg-panel p-4 sm:min-h-36 sm:p-5"
+          style={{ rotateX, rotateY, transformPerspective: 700 }}
+          onPointerEnter={trackSplash}
+          onPointerLeave={trackSplash}
+          onClick={tapSplash}
+        >
+          <Splash />
+          <span data-logo className="w-fit">
+            <Icon id={skill.icon} className="size-8 sm:size-9" />
+          </span>
+          <span className="font-semibold leading-snug [overflow-wrap:anywhere]">{skill.name}</span>
+        </motion.div>
       </div>
     </motion.li>
   );
@@ -83,15 +113,15 @@ export function SkillMatrix() {
   if (!group) return null;
 
   return (
-    <section id="skills" aria-labelledby="skills-title" className="shell pt-28 lg:pt-40">
-      <h2 id="skills-title" className="type-display text-[clamp(2.25rem,5vw,4rem)]">
+    <section id="skills" aria-labelledby="skills-title" className="shell pt-24 lg:pt-32">
+      <h2 id="skills-title" className="type-display text-section">
         <StaggerWords text="Skills" on="view" />
       </h2>
       <div
         role="tablist"
         aria-label="Skill groups"
         onKeyDown={onKeyDown}
-        className="no-scrollbar relative -mx-5 mt-8 flex gap-1 overflow-x-auto px-5 py-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        className="no-scrollbar relative -mx-5 mt-5 flex gap-1 overflow-x-auto px-5 py-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
         {skillGroups.map((item, index) => {
           const isActive = index === active;
@@ -128,7 +158,7 @@ export function SkillMatrix() {
         role="tabpanel"
         aria-labelledby={tabId(group.id)}
         tabIndex={0}
-        className="mt-4 rounded-2xl lg:min-h-[20.75rem]"
+        className="mt-4 rounded-2xl lg:min-h-[18.75rem]"
       >
         <ul key={group.id} className="flex flex-wrap gap-3" style={{ "--columns": columnsFor(group.skills.length) } as CSSProperties}>
           {group.skills.map((skill, index) => (

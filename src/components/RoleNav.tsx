@@ -29,7 +29,7 @@ export function RoleNav({ items }: { items: readonly RoleNavItem[] }) {
   }, [items]);
 
   return (
-    <nav aria-label="Roles" className="mt-10 hidden lg:block">
+    <nav aria-label="Roles" className="mt-6 hidden lg:block">
       <ul>
         {items.map((item) => {
           const isCurrent = item.anchor === current;

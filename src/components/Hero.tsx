@@ -16,15 +16,15 @@ export function Hero() {
       aria-labelledby="hero-name"
       className="shell grid gap-4 pt-4 lg:grid-cols-12 lg:pt-6"
     >
-      <div className="flex flex-col justify-between gap-12 py-8 lg:col-span-7 lg:py-10 lg:pr-10">
-        <h1 id="hero-name" className="type-display text-[clamp(2rem,10.4vw,4.5rem)] lg:text-[clamp(3.25rem,5.4vw,5.25rem)]">
+      <div className="flex flex-col justify-center gap-5 py-10 lg:col-span-7 lg:pr-10">
+        <h1 id="hero-name" className="type-display text-name">
           <StaggerWords text={profile.name} />
         </h1>
         <div>
-          <p className="type-heading max-w-[24ch] text-[clamp(1.5rem,2.5vw,2.25rem)]">
+          <p className="type-heading max-w-[34ch] text-lead">
             <StaggerWords text={profile.headline} delay={headlineDelay} />
           </p>
-          <Reveal on="load" delay={supportDelay} className="mt-6">
+          <Reveal on="load" delay={supportDelay} className="mt-5">
             <p className="max-w-[56ch] text-soft">{profile.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a

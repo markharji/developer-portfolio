@@ -42,7 +42,7 @@ export function NavLinks() {
           <a
             href={`#${id}`}
             aria-current={current === id ? "true" : undefined}
-            className="relative flex h-10 items-center rounded-xl px-2 text-[0.9375rem] font-medium sm:px-3.5"
+            className="relative flex h-10 items-center rounded-xl px-2 text-small font-medium sm:px-3.5"
           >
             {current === id && (
               <motion.span

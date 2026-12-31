@@ -19,7 +19,7 @@ export function Timeline({ children }: { children: ReactNode }) {
           style={{ scaleY: reduced ? scrollYProgress : smooth }}
         />
       </div>
-      <ol className="group/roles grid gap-10 lg:gap-4">{children}</ol>
+      <ol className="group/roles grid gap-10 lg:gap-2">{children}</ol>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function TimelineItem({ anchor, children, color }: TimelineItemProps) {
       />
       <span
         aria-hidden="true"
-        className="pennant absolute left-0 top-1 h-6 w-5 origin-left transition-transform duration-300 ease-out lg:top-8 lg:group-hover/role:scale-150 motion-reduce:transition-none"
+        className="pennant absolute left-0 top-0 h-6 w-5 origin-left transition-transform duration-300 ease-out lg:top-7 lg:group-hover/role:scale-150 motion-reduce:transition-none"
         style={{ background: color }}
       />
       <motion.div

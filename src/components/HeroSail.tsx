@@ -35,7 +35,7 @@ export function HeroSail({ stripes }: { stripes: readonly Stripe[] }) {
         <motion.svg
           viewBox={VINTA.viewBox}
           aria-hidden="true"
-          className="w-full max-w-[25rem] overflow-visible lg:max-w-[28rem]"
+          className="w-full max-w-[21rem] overflow-visible"
           style={{ rotate, originX: 0.5, originY: 0.95 }}
         >
           <defs>
@@ -77,10 +77,10 @@ export function HeroSail({ stripes }: { stripes: readonly Stripe[] }) {
         </motion.svg>
       </motion.div>
       <figcaption className="relative mt-6">
-        <p className="max-w-[44ch] text-[0.9375rem] text-soft">
+        <p className="max-w-[44ch] text-small text-soft">
           A vinta, the sailboat of Zamboanga City. Each stripe is a role, as wide as the time I spent in it.
         </p>
-        <ul className="mt-4 flex flex-wrap -mx-2 gap-x-1 text-[0.9375rem]">
+        <ul className="mt-4 flex flex-wrap -mx-2 gap-x-1 text-small">
           {stripes.map((stripe) => (
             <li key={stripe.id}>
               <a

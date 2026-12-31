@@ -108,7 +108,7 @@ function Panel({ project, onClose }: { project: Project; onClose: () => void }) 
         </div>
         <div className="px-6 pb-14 sm:px-10">
           <span aria-hidden="true" className="pennant block h-14 w-11" style={{ background: sailVar(role.color) }} />
-          <h2 id="case-title" className="type-heading mt-6 text-[clamp(1.75rem,4vw,2.5rem)]">
+          <h2 id="case-title" className="type-heading mt-6 text-section">
             {project.title}
           </h2>
           <p className="mt-3 text-soft">
@@ -117,25 +117,25 @@ function Panel({ project, onClose }: { project: Project; onClose: () => void }) 
 
           <div className="mt-10 grid gap-10">
             <section>
-              <h3 className="type-heading text-xl">Problem</h3>
+              <h3 className="type-heading text-card">Problem</h3>
               <p className="mt-3">{project.problem}</p>
             </section>
             <section>
-              <h3 className="type-heading text-xl">Architecture</h3>
+              <h3 className="type-heading text-card">Architecture</h3>
               <BulletList items={project.architecture} />
             </section>
             <section>
-              <h3 className="type-heading text-xl">Stack</h3>
+              <h3 className="type-heading text-card">Stack</h3>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {project.stack.map((item) => (
-                  <li key={item} className="rounded-md bg-raised px-3 py-1 text-[0.9375rem]">
+                  <li key={item} className="rounded-md bg-raised px-3 py-1 text-small">
                     {item}
                   </li>
                 ))}
               </ul>
             </section>
             <section className="rounded-2xl bg-marigold p-6 text-deep [&_.bg-soft]:bg-deep">
-              <h3 className="type-heading text-xl">Impact</h3>
+              <h3 className="type-heading text-card">Impact</h3>
               <BulletList items={project.impact} />
             </section>
             {(isLive(links.live) || isLive(links.repo)) && (

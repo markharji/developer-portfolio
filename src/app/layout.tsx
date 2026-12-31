@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import type { ReactNode } from "react";
+import { CursorSpotlight } from "@/components/CursorSpotlight";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { SiteHeader } from "@/components/SiteHeader";
 import { profile } from "@/data/portfolio";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Skip to content
           </a>
           <ScrollProgress />
+          <CursorSpotlight />
           <SiteHeader />
           {children}
         </div>

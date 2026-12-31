@@ -34,9 +34,9 @@ export function Projects() {
   const close = useCallback(() => setSelected(null), []);
 
   return (
-    <section id="work" aria-labelledby="work-title" className="shell pt-28 lg:pt-40">
+    <section id="work" aria-labelledby="work-title" className="shell pt-24 lg:pt-32">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <h2 id="work-title" className="type-display text-[clamp(2.25rem,5vw,4rem)]">
+        <h2 id="work-title" className="type-display text-section">
           <StaggerWords text="Selected work" on="view" />
         </h2>
         <div role="group" aria-label="Filter projects by area" className="flex flex-wrap gap-2">
@@ -57,7 +57,7 @@ export function Projects() {
         Showing {visible.length} of {projects.length} projects
       </p>
 
-      <ul className="relative mt-10 grid gap-4 md:grid-cols-6">
+      <ul className="relative mt-8 grid gap-4 md:grid-cols-6">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((project, index) => {
             const role = getRole(project.roleId);
@@ -74,7 +74,7 @@ export function Projects() {
                 <motion.article
                   whileHover={reduced ? undefined : { y: -6 }}
                   transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                  className="group relative isolate flex h-full min-h-72 flex-col rounded-3xl p-6 sm:p-8"
+                  className="group relative isolate flex h-full min-h-64 flex-col rounded-3xl p-6 sm:p-8"
                 >
                   <span
                     aria-hidden="true"
@@ -87,10 +87,10 @@ export function Projects() {
                   />
                   <span
                     aria-hidden="true"
-                    className="pennant h-14 w-11"
+                    className="pennant h-11 w-9"
                     style={{ background: sailVar(role.color) }}
                   />
-                  <h3 className="type-heading mt-auto max-w-[22ch] pt-10 text-2xl lg:text-[1.75rem]">
+                  <h3 className="type-heading mt-auto max-w-[28ch] pt-10 text-card">
                     <button
                       type="button"
                       aria-haspopup="dialog"
@@ -103,7 +103,7 @@ export function Projects() {
                       {project.title}
                     </button>
                   </h3>
-                  <p className="mt-3 max-w-[46ch] text-soft">{project.teaser}</p>
+                  <p className="mt-2 max-w-[46ch] text-soft">{project.teaser}</p>
                   <p className="mt-5 font-medium">{role.company}</p>
                 </motion.article>
               </motion.li>

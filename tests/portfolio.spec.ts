@@ -172,7 +172,7 @@ test("a tapped or hovered skill card stays readable", async ({ page }) => {
   await page.getByRole("tab", { name: "Frontend" }).click();
   // Let the tiles spring into place before pointing at them.
   await page.waitForTimeout(1500);
-  for (const tile of await page.locator("#skill-panel li > div").all()) {
+  for (const tile of await page.locator("#skill-panel li .splash").all()) {
     await tile.hover();
     await page.waitForTimeout(250);
     const ratios = await tile.evaluate((node) => {
@@ -203,7 +203,7 @@ test.describe("touch", () => {
     await page.goto("./");
     await page.getByRole("tab", { name: "Frontend" }).tap();
     await page.waitForTimeout(1500);
-    const tile = page.locator("#skill-panel li > div").filter({ hasText: "TypeScript" });
+    const tile = page.locator("#skill-panel li .splash").filter({ hasText: "TypeScript" });
     await tile.tap();
     await expect(tile.locator("[data-logo]")).toHaveCSS("color", "rgb(255, 255, 255)");
     await expect(tile).toHaveCSS("color", "rgb(255, 255, 255)");
@@ -216,6 +216,41 @@ test("email can be copied", async ({ page, context }) => {
   await page.getByRole("button", { name: "Copy email" }).click();
   await expect(page.getByRole("button", { name: "Email copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("@");
+});
+
+test("skill cards tilt toward the pointer and level out", async ({ page }) => {
+  await page.goto("./");
+  const card = page.locator("#skill-panel li .splash").first();
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const lean = () => card.evaluate((node) => Math.abs(new DOMMatrix(getComputedStyle(node).transform).m13));
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width - 8, box.y + 8, { steps: 4 });
+  await expect.poll(lean).toBeGreaterThan(0.05);
+  await page.mouse.move(2, 2);
+  await expect.poll(lean).toBeLessThan(0.005);
+});
+
+test("spotlight follows the mouse in the dark theme only", async ({ page }) => {
+  await page.goto("./");
+  const light = page.getByTestId("spotlight");
+  await page.mouse.move(150, 300);
+  await expect(light).toHaveCSS("opacity", "1");
+  const box = (await light.boundingBox())!;
+  expect(Math.round(box.x + box.width / 2)).toBe(150);
+  expect(Math.round(box.y + box.height / 2)).toBe(300);
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(light).toBeHidden();
+});
+
+test("navbar stays in place while scrolling", async ({ page }) => {
+  await page.goto("./");
+  const top = () => page.locator(".glass").evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  const first = await top();
+  await page.evaluate(() => window.scrollTo({ top: 2400, behavior: "instant" }));
+  expect(await top()).toBe(first);
 });
 
 test("first Tab stop is the skip link", async ({ page }) => {
