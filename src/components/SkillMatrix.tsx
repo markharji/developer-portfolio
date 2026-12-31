@@ -4,23 +4,20 @@ import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { skillGroups, type Skill } from "@/data/portfolio";
 import { inkOn } from "@/lib/color";
-import { logoColor } from "@/lib/skills";
+import { CONCEPT_COLOR, logoColor } from "@/lib/skills";
 import { Icon } from "./Icon";
-import { Splash, trackSplash } from "./motion/Splash";
+import { Splash, tapSplash, trackSplash } from "./motion/Splash";
 import { StaggerWords } from "./motion/StaggerWords";
 
 const tabId = (id: string) => `skill-tab-${id}`;
 const PANEL_ID = "skill-panel";
-
-/** Black-and-white logos flood with the sail's yellow. */
-const HOUSE_COLOR = "#f5b82e";
 
 /** Widest row that divides the tiles evenly, so no group ends on stragglers. */
 const columnsFor = (count: number) => [6, 5, 4].find((columns) => count % columns === 0) ?? 6;
 
 function SkillTile({ skill, index }: { skill: Skill; index: number }) {
   const reduced = useReducedMotion();
-  const color = skill.color ?? HOUSE_COLOR;
+  const color = skill.color ?? CONCEPT_COLOR;
 
   return (
     <motion.li
@@ -32,16 +29,14 @@ function SkillTile({ skill, index }: { skill: Skill; index: number }) {
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 22, delay: index * 0.03 }}
     >
       <div
-        className="splash group flex min-h-34 w-full flex-col justify-between gap-5 rounded-2xl bg-panel p-4 sm:min-h-40 sm:p-5"
-        style={{ "--splash-color": color, "--splash-ink": inkOn(color) } as CSSProperties}
+        className="splash flex min-h-34 w-full flex-col justify-between gap-5 rounded-2xl bg-panel p-4 sm:min-h-40 sm:p-5"
+        style={{ "--splash-color": color, "--splash-ink": inkOn(color), "--logo": logoColor(skill.color) } as CSSProperties}
         onPointerEnter={trackSplash}
         onPointerLeave={trackSplash}
+        onClick={tapSplash}
       >
         <Splash />
-        <span
-          className="w-fit origin-bottom-left transition-transform duration-300 ease-out group-hover:scale-125 group-hover:text-(--splash-ink)! motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          style={{ color: logoColor(skill.color) }}
-        >
+        <span data-logo className="w-fit">
           <Icon id={skill.icon} className="size-9 sm:size-11" />
         </span>
         <span className="font-semibold leading-snug [overflow-wrap:anywhere]">{skill.name}</span>

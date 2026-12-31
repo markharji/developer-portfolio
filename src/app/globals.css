@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens: deep water by night, morning sky by day, five sailcloth colours. */
+/* Tokens: deep water by night, plain white by day, five sailcloth colours on both. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -17,21 +17,37 @@
   --sail-green: #3fae74;
   --sail-shell: #f1efe3;
   --lift: 0 24px 48px -20px rgb(2 14 16 / 0.75);
+  --sea: #12353b;
+  --swell: #1f5760;
+  /* Icons for ideas that have no logo of their own. */
+  --concept: #f5b82e;
+  /* How much of a role's colour its cards take on. */
+  --tint: 0%;
+  --tint-base: var(--panel);
+  --glass-tint: rgb(18 53 59 / 0.56);
   --glass-edge: 0.18;
+  --glass-ring: rgb(255 255 255 / 0.07);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --ground: #c3dcf5;
-  --panel: #edf5fd;
-  --panel-raised: #a2c6ea;
-  --ink: #0d2138;
-  --ink-soft: #36506e;
-  --line: #83aed8;
-  --focus: #0d2138;
-  --sail-shell: #173f6b;
-  --lift: 0 24px 48px -24px rgb(13 33 56 / 0.45);
-  --glass-edge: 0.8;
+  --ground: #ffffff;
+  --panel: #f3f5f4;
+  --panel-raised: #e4e9e7;
+  --ink: #0b2529;
+  --ink-soft: #4a5f61;
+  --line: #d3dbd9;
+  --focus: #0b2529;
+  --sail-shell: #14474f;
+  --sea: #0b2529;
+  --swell: #1a5058;
+  --concept: #a86f00;
+  --tint: 15%;
+  --tint-base: #ffffff;
+  --lift: 0 24px 48px -24px rgb(11 37 41 / 0.32);
+  --glass-tint: rgb(255 255 255 / 0.62);
+  --glass-edge: 0.9;
+  --glass-ring: rgb(11 37 41 / 0.09);
 }
 
 @theme inline {
@@ -41,6 +57,7 @@
   --color-ink: var(--ink);
   --color-soft: var(--ink-soft);
   --color-line: var(--line);
+  --color-sea: var(--sea);
   --color-marigold: var(--sail-marigold);
   --color-deep: #0b2529;
   --font-sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
@@ -123,22 +140,57 @@
   clip-path: polygon(0 22%, 100% 0, 88% 100%, 8% 92%);
 }
 
-/* Colour that spreads from where the pointer enters. Pair with <Splash />. */
+/* A card washed with its role's colour. Set --role-color on the element. */
+@utility role-tint {
+  background: color-mix(in oklab, var(--role-color) var(--tint), var(--tint-base));
+}
+
+/*
+ * Colour that spreads from where the pointer enters. Pair with <Splash />.
+ * Text and [data-logo] switch colour on the same trigger as the flood, for
+ * mouse, touch and keyboard alike, so nothing is left in its own colour.
+ */
 @utility splash {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* On the way out, hold the text colour until the flood has drained. */
+  transition: color 0s 160ms;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--splash-ink);
-    /* Text flips once the colour has reached it. */
-    transition: color 0s 90ms;
+  & [data-logo] {
+    color: var(--logo);
+    transform-origin: 0 100%;
+    transition:
+      color 0s 160ms,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  &:hover > [data-splash],
-  &:focus-visible > [data-splash] {
+  &:is(:hover, :focus-visible, [data-flooded]) {
+    color: var(--splash-ink);
+    /* On the way in, switch once the flood has arrived. */
+    transition-delay: 90ms;
+  }
+
+  &:is(:hover, :focus-visible, [data-flooded]) [data-logo] {
+    color: var(--splash-ink);
+    transform: scale(1.18);
+    transition-delay: 90ms, 0s;
+  }
+
+  &:is(:hover, :focus-visible, [data-flooded]) > [data-splash] {
     transform: translate(-50%, -50%) scale(1);
+    transition-duration: 0.5s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    & [data-logo] {
+      transition: none;
+    }
+
+    &:is(:hover, :focus-visible, [data-flooded]) [data-logo] {
+      transform: none;
+    }
   }
 }
 
@@ -153,7 +205,7 @@
   background: var(--splash-color);
   pointer-events: none;
   transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -166,12 +218,12 @@
 
 /* Frosted bar. Mostly opaque so links stay readable over any section. */
 @utility glass {
-  background: color-mix(in oklab, var(--panel) 56%, transparent);
+  background: var(--glass-tint);
   backdrop-filter: blur(18px) saturate(1.7);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / var(--glass-edge)),
-    inset 0 0 0 1px rgb(255 255 255 / calc(var(--glass-edge) / 2.5)),
-    0 14px 32px -18px rgb(2 14 16 / 0.55);
+    0 0 0 1px var(--glass-ring),
+    0 14px 32px -20px rgb(2 14 16 / 0.5);
 
   @media (prefers-reduced-transparency: reduce) {
     background: var(--panel);

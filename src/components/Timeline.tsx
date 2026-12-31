@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 
 /** A vertical line that fills as the list scrolls past. */
 export function Timeline({ children }: { children: ReactNode }) {
@@ -41,7 +41,8 @@ export function TimelineItem({ anchor, children, color }: TimelineItemProps) {
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-8 right-0 hidden scale-[0.985] rounded-2xl bg-panel opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover/role:scale-100 group-hover/role:opacity-100 motion-reduce:transition-none lg:block"
+        className="absolute inset-y-0 left-8 right-0 hidden scale-[0.985] role-tint rounded-2xl opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover/role:scale-100 group-hover/role:opacity-100 motion-reduce:transition-none lg:block"
+        style={{ "--role-color": color } as CSSProperties}
       />
       <span
         aria-hidden="true"

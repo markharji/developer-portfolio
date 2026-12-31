@@ -167,6 +167,57 @@ test("resume can be downloaded from the hero and the footer", async ({ page }) =
   for (const link of await links.all()) expect(await link.getAttribute("href")).toContain("export=download");
 });
 
+test("a tapped or hovered skill card stays readable", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("tab", { name: "Frontend" }).click();
+  // Let the tiles spring into place before pointing at them.
+  await page.waitForTimeout(1500);
+  for (const tile of await page.locator("#skill-panel li > div").all()) {
+    await tile.hover();
+    await page.waitForTimeout(250);
+    const ratios = await tile.evaluate((node) => {
+      const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      const luminance = (color: string) => {
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r = 0, g = 0, b = 0] = [...canvas.getImageData(0, 0, 1, 1).data].map((v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const flood = luminance(getComputedStyle(node.querySelector("[data-splash]")!).backgroundColor);
+      return [node, node.querySelector("[data-logo]")!].map((part) => {
+        const ink = luminance(getComputedStyle(part).color);
+        return (Math.max(ink, flood) + 0.05) / (Math.min(ink, flood) + 0.05);
+      });
+    });
+    for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.45);
+  }
+});
+
+test.describe("touch", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("tapping a skill card floods it and recolours the logo", async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("tab", { name: "Frontend" }).tap();
+    await page.waitForTimeout(1500);
+    const tile = page.locator("#skill-panel li > div").filter({ hasText: "TypeScript" });
+    await tile.tap();
+    await expect(tile.locator("[data-logo]")).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(tile).toHaveCSS("color", "rgb(255, 255, 255)");
+  });
+});
+
+test("email can be copied", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Copy email" }).click();
+  await expect(page.getByRole("button", { name: "Email copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("@");
+});
+
 test("first Tab stop is the skip link", async ({ page }) => {
   await page.goto("./");
   await page.keyboard.press("Tab");

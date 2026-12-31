@@ -42,6 +42,7 @@ export type IconId =
   | "cursor"
   | "git"
   | "github"
+  | "linkedin"
   | "bitbucket"
   | "apache"
   | "xampp"
@@ -82,4 +83,6 @@ export type IconId =
   | "idea"
   | "service"
   | "mail"
-  | "download";
+  | "download"
+  | "copy"
+  | "check";

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { PROJECT_CATEGORIES, projects, type Project, type ProjectCategory } from "@/data/portfolio";
 import { getRole, sailVar } from "@/lib/roles";
 import { StaggerWords } from "./motion/StaggerWords";
@@ -46,7 +46,7 @@ export function Projects() {
               type="button"
               aria-pressed={filter === item}
               onClick={() => setFilter(item)}
-              className="h-11 rounded-lg bg-panel px-4 font-medium text-soft hover:text-ink aria-pressed:bg-ink aria-pressed:text-ground"
+              className="h-11 rounded-lg bg-panel px-3 sm:px-4 font-medium text-soft hover:text-ink aria-pressed:bg-ink aria-pressed:text-ground"
             >
               {item}
             </button>
@@ -74,8 +74,13 @@ export function Projects() {
                 <motion.article
                   whileHover={reduced ? undefined : { y: -6 }}
                   transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                  className="group relative flex h-full min-h-72 flex-col rounded-3xl bg-panel p-6 sm:p-8"
+                  className="group relative isolate flex h-full min-h-72 flex-col rounded-3xl p-6 sm:p-8"
                 >
+                  <span
+                    aria-hidden="true"
+                    className="role-tint absolute inset-0 -z-10 rounded-3xl"
+                    style={{ "--role-color": sailVar(role.color) } as CSSProperties}
+                  />
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 shadow-(--lift) transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none"

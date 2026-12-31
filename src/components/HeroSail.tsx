@@ -2,18 +2,7 @@
 
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, useState, type PointerEvent } from "react";
-
-export interface Stripe {
-  id: string;
-  anchor: string;
-  company: string;
-  months: number;
-  tenure: string;
-  color: string;
-}
-
-const SAIL_LEFT = 24;
-const SAIL_WIDTH = 356;
+import { VINTA, type Stripe } from "@/lib/vinta";
 
 /**
  * A vinta, the striped sailboat of Zamboanga City. One stripe per role, oldest
@@ -35,16 +24,6 @@ export function HeroSail({ stripes }: { stripes: readonly Stripe[] }) {
     lean.set(((event.clientX - box.left) / box.width - 0.5) * 9);
   };
 
-  const total = stripes.reduce((sum, stripe) => sum + stripe.months, 0);
-  const bands = stripes.map((stripe, index) => {
-    const before = stripes.slice(0, index).reduce((sum, item) => sum + item.months, 0);
-    return {
-      ...stripe,
-      x: SAIL_LEFT + (before / total) * SAIL_WIDTH,
-      width: (stripe.months / total) * SAIL_WIDTH,
-    };
-  });
-
   return (
     <figure
       ref={container}
@@ -54,29 +33,29 @@ export function HeroSail({ stripes }: { stripes: readonly Stripe[] }) {
     >
       <motion.div style={{ y: reduced ? 0 : drift }} className="flex flex-1 items-center justify-center" data-testid="hero-visual">
         <motion.svg
-          viewBox="0 0 400 460"
+          viewBox={VINTA.viewBox}
           aria-hidden="true"
           className="w-full max-w-[25rem] overflow-visible lg:max-w-[28rem]"
           style={{ rotate, originX: 0.5, originY: 0.95 }}
         >
           <defs>
             <clipPath id="sail-shape">
-              <path d="M24 118 Q196 26 380 14 L352 336 Q196 376 58 350 Z" />
+              <path d={VINTA.sail} />
             </clipPath>
           </defs>
           <g clipPath="url(#sail-shape)">
-            {bands.map((band, index) => (
+            {stripes.map((stripe, index) => (
               <motion.rect
-                key={band.id}
+                key={stripe.id}
                 data-motion
-                x={band.x}
+                x={stripe.x}
                 y={0}
-                width={band.width + 0.75}
+                width={stripe.width + 0.75}
                 height={390}
-                fill={band.color}
+                fill={stripe.color}
                 style={{ originX: 0.5, originY: 0 }}
                 initial={{ scaleY: 0, opacity: 1 }}
-                animate={{ scaleY: 1, opacity: focused && focused !== band.id ? 0.2 : 1 }}
+                animate={{ scaleY: 1, opacity: focused && focused !== stripe.id ? 0.2 : 1 }}
                 transition={
                   reduced
                     ? { duration: 0 }
@@ -87,14 +66,14 @@ export function HeroSail({ stripes }: { stripes: readonly Stripe[] }) {
                         opacity: { duration: 0.2 },
                       }
                 }
-                onPointerEnter={() => setFocused(band.id)}
+                onPointerEnter={() => setFocused(stripe.id)}
                 onPointerLeave={() => setFocused(null)}
               />
             ))}
           </g>
-          <path d="M210 66 L204 412" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
-          <path d="M20 121 Q196 26 386 12" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" fill="none" />
-          <path d="M8 392 Q200 420 392 384 Q352 446 206 446 Q60 446 8 392 Z" fill="var(--ink)" />
+          <path d={VINTA.mast} stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
+          <path d={VINTA.spar} stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" fill="none" />
+          <path d={VINTA.hull} fill="var(--ink)" />
         </motion.svg>
       </motion.div>
       <figcaption className="relative mt-6">
@@ -102,19 +81,19 @@ export function HeroSail({ stripes }: { stripes: readonly Stripe[] }) {
           A vinta, the sailboat of Zamboanga City. Each stripe is a role, as wide as the time I spent in it.
         </p>
         <ul className="mt-4 flex flex-wrap -mx-2 gap-x-1 text-[0.9375rem]">
-          {bands.map((band) => (
-            <li key={band.id}>
+          {stripes.map((stripe) => (
+            <li key={stripe.id}>
               <a
-                href={`#${band.anchor}`}
+                href={`#${stripe.anchor}`}
                 className="flex h-9 items-center gap-2 rounded-md px-2 hover:bg-raised"
-                onPointerEnter={() => setFocused(band.id)}
+                onPointerEnter={() => setFocused(stripe.id)}
                 onPointerLeave={() => setFocused(null)}
-                onFocus={() => setFocused(band.id)}
+                onFocus={() => setFocused(stripe.id)}
                 onBlur={() => setFocused(null)}
               >
-                <span aria-hidden="true" className="pennant h-4 w-3" style={{ background: band.color }} />
+                <span aria-hidden="true" className="pennant h-4 w-3" style={{ background: stripe.color }} />
                 <span>
-                  {band.company} <span className="text-soft">{band.tenure}</span>
+                  {stripe.company} <span className="text-soft">{stripe.tenure}</span>
                 </span>
               </a>
             </li>

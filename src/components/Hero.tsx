@@ -1,25 +1,13 @@
-import { PROFILE_LINKS, isLive, profile, roles } from "@/data/portfolio";
-import { roleAnchor, sailVar, tenureInMonths } from "@/lib/roles";
-import { HeroSail, type Stripe } from "./HeroSail";
+import { PROFILE_LINKS, isLive, profile } from "@/data/portfolio";
+import { sailStripes } from "@/lib/vinta";
+import { HeroSail } from "./HeroSail";
 import { Icon } from "./Icon";
 import { MagneticLink } from "./motion/MagneticLink";
 import { Reveal } from "./motion/Reveal";
 import { StaggerWords } from "./motion/StaggerWords";
 import { WORD_STAGGER } from "./motion/timing";
 
-function formatTenure(months: number): string {
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  return [years && `${years} yr`, rest && `${rest} mo`].filter(Boolean).join(" ");
-}
-
 export function Hero() {
-  const now = new Date();
-  const stripes: Stripe[] = [...roles].reverse().map((role) => {
-    const months = tenureInMonths(role, now);
-    return { id: role.id, anchor: roleAnchor(role.id), company: role.company, months, tenure: formatTenure(months), color: sailVar(role.color) };
-  });
-
   const headlineDelay = profile.name.split(" ").length * WORD_STAGGER;
   const supportDelay = headlineDelay + profile.headline.split(" ").length * WORD_STAGGER + 0.15;
 
@@ -67,7 +55,7 @@ export function Hero() {
           </Reveal>
         </div>
       </div>
-      <HeroSail stripes={stripes} />
+      <HeroSail stripes={sailStripes(new Date())} />
     </section>
   );
 }

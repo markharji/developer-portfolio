@@ -14,6 +14,12 @@ const extras: Record<string, Skill> = {
 
 export const findSkill = (name: string): Skill | undefined => byName.get(name) ?? extras[name];
 
+/** The sail's yellow, for ideas without a logo and black-and-white brands. */
+export const CONCEPT_COLOR = "#f5b82e";
+
 /** Logo colour nudged toward the text colour so dark logos stay visible on either theme. */
-export const logoColor = (color: string | undefined): string =>
-  color ? `color-mix(in oklab, ${color} 80%, var(--ink))` : "var(--ink)";
+export function logoColor(color: string | undefined): string {
+  if (!color) return "var(--ink)";
+  if (color === CONCEPT_COLOR) return "var(--concept)";
+  return `color-mix(in oklab, ${color} 82%, var(--ink))`;
+}
