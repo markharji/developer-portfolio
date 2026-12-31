@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./cinema.css";
 
 /* Tokens: deep water by night, plain white by day, five sailcloth colours on both. */
 :root,
@@ -85,8 +86,8 @@
     }
   }
 
+  /* No background here: it would cover the light behind the page. */
   body {
-    background: var(--ground);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -218,6 +219,28 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+}
+
+/*
+ * Light sliding over a tilting skill card, brightest under the pointer. Cards
+ * with white text shade the far side instead, so text only gains contrast.
+ */
+@utility glare {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 0%), var(--glare-near), var(--glare-far) 75%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+
+  .group\/tile:hover & {
+    opacity: 1;
+  }
+
+  @media (hover: none), (prefers-reduced-motion: reduce) {
+    display: none;
   }
 }
 

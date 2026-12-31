@@ -130,6 +130,13 @@ export const profile: Profile = {
   email: "matingmarkharji@gmail.com",
 };
 
+/** The film in public/film. It has music and on-screen words, no narration. */
+export const film = {
+  title: "Meet Mark in 50 seconds",
+  description:
+    "A film with music and no speech. A sailboat gains a stripe for each of Mark's five roles, from Scribe Team in 2016 to ResMan today. It then shows 99.9% uptime, 90%+ code coverage and 6+ years of experience, his frontend, backend, cloud and AI skills, and how to contact him.",
+} as const;
+
 export const metrics = {
   uptime: {
     value: "99.9%",

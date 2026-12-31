@@ -227,9 +227,56 @@ test("skill cards tilt toward the pointer and level out", async ({ page }) => {
   const box = (await card.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.move(box.x + box.width - 8, box.y + 8, { steps: 4 });
-  await expect.poll(lean).toBeGreaterThan(0.05);
+  await expect.poll(lean).toBeGreaterThan(0.2);
   await page.mouse.move(2, 2);
   await expect.poll(lean).toBeLessThan(0.005);
+});
+
+test("film waits to be played, then dims the page", async ({ page, request }) => {
+  const requested: string[] = [];
+  page.on("request", (req) => requested.push(req.url()));
+  await page.goto("./");
+  const video = page.locator("#film video");
+  const lights = page.getByTestId("house-lights");
+  await page.locator(".film-stage").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  expect(requested.some((url) => url.endsWith(".mp4"))).toBe(false);
+  await expect(video).toBeHidden();
+  const file = new URL((await video.getAttribute("src"))!, page.url());
+  expect((await request.head(file.href)).ok()).toBe(true);
+
+  await page.getByRole("button", { name: "Play film" }).click();
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute("controls");
+  await expect(video).toBeFocused();
+  await expect.poll(() => requested.some((url) => url.endsWith(".mp4"))).toBe(true);
+
+  // Playback itself depends on the browser's codecs, so drive the events.
+  await video.dispatchEvent("play");
+  await expect(lights).toHaveCSS("opacity", "1");
+  await video.dispatchEvent("ended");
+  await expect(lights).toHaveCSS("opacity", "0");
+  await expect(video).toBeHidden();
+});
+
+test("film layers move at their own speeds and the sail opens fully", async ({ page }) => {
+  await page.goto("./");
+  const read = () =>
+    page.evaluate(() => {
+      const shift = (name: string) => parseFloat(getComputedStyle(document.querySelector(name)!).translate) || 0;
+      return { boat: shift(".film-boat"), near: shift(".film-near"), mask: getComputedStyle(document.querySelector(".film-stage")!).clipPath };
+    });
+  const place = (edge: ScrollLogicalPosition) =>
+    page.locator(".film-stage").evaluate((node, block) => node.scrollIntoView({ block, behavior: "instant" }), edge);
+  await place("end");
+  await page.waitForTimeout(100);
+  const before = await read();
+  await place("start");
+  await page.waitForTimeout(100);
+  const after = await read();
+  expect(after.boat).toBeGreaterThan(before.boat);
+  expect(after.near).toBeLessThan(before.near);
+  expect(after.mask).toBe("polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)");
 });
 
 test("spotlight follows the mouse in the dark theme only", async ({ page }) => {
@@ -270,6 +317,8 @@ test.describe("reduced motion", () => {
     await page.waitForTimeout(200);
     const transform = await page.getByTestId("hero-visual").evaluate((node) => getComputedStyle(node).transform);
     expect(transform).toBe("none");
+    await expect(page.locator(".film-stage")).toHaveCSS("clip-path", "none");
+    await expect(page.locator(".film-boat")).toHaveCSS("translate", "none");
     await scrollThrough(page);
     expect(problems).toEqual([]);
   });

@@ -29,7 +29,7 @@ function TechTags({ names }: { names: readonly string[] }) {
 
 export function Experience() {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="shell pt-24 lg:pt-32">
+    <section id="experience" aria-labelledby="experience-title" className="dissolve shell pt-24 lg:pt-32">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
           <h2 id="experience-title" className="type-display text-section">

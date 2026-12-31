@@ -21,7 +21,7 @@ export function Impact() {
   const { uptime, coverage, experience } = metrics;
 
   return (
-    <section aria-label="Impact" className="shell grid gap-4 pt-4 md:grid-cols-12">
+    <section aria-label="Impact" className="dissolve shell grid gap-4 pt-4 md:grid-cols-12">
       <div className="grid gap-8 rounded-3xl bg-panel p-6 sm:p-8 md:col-span-7 md:row-span-2">
         <div>
           <p className="type-display text-[clamp(2.5rem,2rem+2.2vw,3.75rem)] tabular-nums">{uptime.value}</p>

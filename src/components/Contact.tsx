@@ -21,7 +21,7 @@ export function Contact() {
 
   return (
     <footer id="contact" className="shell scroll-mt-20 pb-8 pt-24 lg:pt-32">
-      <div className="overflow-hidden rounded-3xl bg-sea text-[#f1f4ec]" style={night}>
+      <div className="unfurl above-mist overflow-hidden rounded-3xl bg-sea text-[#f1f4ec]" style={night}>
         <div className="grid gap-x-12 gap-y-12 p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
           <div className="lg:col-span-7">
             <h2 className="type-display text-section">

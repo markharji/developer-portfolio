@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { skillGroups, type Skill } from "@/data/portfolio";
 import { inkOn } from "@/lib/color";
@@ -16,39 +16,57 @@ const PANEL_ID = "skill-panel";
 const columnsFor = (count: number) => [6, 5, 4].find((columns) => count % columns === 0) ?? 6;
 
 /** Furthest a card leans, in degrees. */
-const MAX_TILT = 14;
-const tiltSpring = { stiffness: 260, damping: 18, mass: 0.6 };
+const MAX_TILT = 18;
+const tiltSpring = { stiffness: 220, damping: 14, mass: 0.6 };
+/** How far the logo and name slide per degree, so they float above the card. */
+const LOGO_DEPTH = 0.55;
+const NAME_DEPTH = 0.3;
 
 function SkillTile({ skill, index }: { skill: Skill; index: number }) {
   const reduced = useReducedMotion();
   const color = skill.color ?? CONCEPT_COLOR;
+  const ink = inkOn(color);
   const colors = {
     "--splash-color": color,
-    "--splash-ink": inkOn(color),
+    "--splash-ink": ink,
+    "--glare-near": ink === "#fff" ? "transparent" : "rgb(255 255 255 / 0.4)",
+    "--glare-far": ink === "#fff" ? "rgb(0 0 0 / 0.38)" : "transparent",
     "--logo": logoColor(skill.color),
   } as CSSProperties;
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
   const rotateX = useSpring(tiltX, tiltSpring);
   const rotateY = useSpring(tiltY, tiltSpring);
+  const lift = useMotionValue(1);
+  const scale = useSpring(lift, tiltSpring);
+  const logoX = useTransform(rotateY, (degrees) => degrees * LOGO_DEPTH);
+  const logoY = useTransform(rotateX, (degrees) => degrees * -LOGO_DEPTH);
+  const nameX = useTransform(rotateY, (degrees) => degrees * NAME_DEPTH);
+  const nameY = useTransform(rotateX, (degrees) => degrees * -NAME_DEPTH);
 
   // Measured on the list item, which stays flat, so the card cannot tilt
   // itself out from under the pointer.
   const tilt = (event: PointerEvent<HTMLLIElement>) => {
     if (reduced || event.pointerType !== "mouse") return;
     const box = event.currentTarget.getBoundingClientRect();
-    tiltX.set((0.5 - (event.clientY - box.top) / box.height) * MAX_TILT);
-    tiltY.set(((event.clientX - box.left) / box.width - 0.5) * MAX_TILT);
+    const x = (event.clientX - box.left) / box.width;
+    const y = (event.clientY - box.top) / box.height;
+    tiltX.set((0.5 - y) * 2 * MAX_TILT);
+    tiltY.set((x - 0.5) * 2 * MAX_TILT);
+    lift.set(1.06);
+    event.currentTarget.style.setProperty("--glare-x", `${x * 100}%`);
+    event.currentTarget.style.setProperty("--glare-y", `${y * 100}%`);
   };
   const level = () => {
     tiltX.set(0);
     tiltY.set(0);
+    lift.set(1);
   };
 
   return (
     <motion.li
       data-motion
-      className="flex min-w-0 grow basis-[calc(50%-0.375rem)] sm:basis-44 lg:basis-[calc((100%-(var(--columns)-1)*0.75rem)/var(--columns)-1px)]"
+      className="group/tile relative flex min-w-0 grow basis-[calc(50%-0.375rem)] sm:basis-44 lg:basis-[calc((100%-(var(--columns)-1)*0.75rem)/var(--columns)-1px)] hover:z-10"
       initial={{ opacity: 0, y: 24, scale: 0.9 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.1 }}
@@ -59,16 +77,21 @@ function SkillTile({ skill, index }: { skill: Skill; index: number }) {
       <div className="flex w-full" style={colors}>
         <motion.div
           className="splash flex min-h-30 w-full flex-col justify-between gap-5 rounded-2xl bg-panel p-4 sm:min-h-36 sm:p-5"
-          style={{ rotateX, rotateY, transformPerspective: 700 }}
+          style={{ rotateX, rotateY, scale, transformPerspective: 600 }}
           onPointerEnter={trackSplash}
           onPointerLeave={trackSplash}
           onClick={tapSplash}
         >
           <Splash />
-          <span data-logo className="w-fit">
-            <Icon id={skill.icon} className="size-8 sm:size-9" />
-          </span>
-          <span className="font-semibold leading-snug [overflow-wrap:anywhere]">{skill.name}</span>
+          <span aria-hidden="true" className="glare" />
+          <motion.span className="w-fit" style={{ x: logoX, y: logoY }}>
+            <span data-logo className="block w-fit">
+              <Icon id={skill.icon} className="size-8 sm:size-9" />
+            </span>
+          </motion.span>
+          <motion.span className="font-semibold leading-snug [overflow-wrap:anywhere]" style={{ x: nameX, y: nameY }}>
+            {skill.name}
+          </motion.span>
         </motion.div>
       </div>
     </motion.li>
@@ -113,7 +136,7 @@ export function SkillMatrix() {
   if (!group) return null;
 
   return (
-    <section id="skills" aria-labelledby="skills-title" className="shell pt-24 lg:pt-32">
+    <section id="skills" aria-labelledby="skills-title" className="dissolve shell pt-24 lg:pt-32">
       <h2 id="skills-title" className="type-display text-section">
         <StaggerWords text="Skills" on="view" />
       </h2>

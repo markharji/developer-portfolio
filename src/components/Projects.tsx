@@ -34,7 +34,7 @@ export function Projects() {
   const close = useCallback(() => setSelected(null), []);
 
   return (
-    <section id="work" aria-labelledby="work-title" className="shell pt-24 lg:pt-32">
+    <section id="work" aria-labelledby="work-title" className="dissolve shell pt-24 lg:pt-32">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <h2 id="work-title" className="type-display text-section">
           <StaggerWords text="Selected work" on="view" />
@@ -74,7 +74,7 @@ export function Projects() {
                 <motion.article
                   whileHover={reduced ? undefined : { y: -6 }}
                   transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                  className="group relative isolate flex h-full min-h-64 flex-col rounded-3xl p-6 sm:p-8"
+                  className={`settle group relative isolate flex h-full min-h-64 flex-col rounded-3xl p-6 sm:p-8 ${index % 2 === 0 ? "[--travel:2.5rem]" : "[--travel:6.5rem]"}`}
                 >
                   <span
                     aria-hidden="true"
@@ -87,7 +87,7 @@ export function Projects() {
                   />
                   <span
                     aria-hidden="true"
-                    className="pennant h-11 w-9"
+                    className="drift pennant h-11 w-9"
                     style={{ background: sailVar(role.color) }}
                   />
                   <h3 className="type-heading mt-auto max-w-[28ch] pt-10 text-card">

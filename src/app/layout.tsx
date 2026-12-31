@@ -48,6 +48,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Skip to content
           </a>
+          <div aria-hidden="true" className="sea-light" />
+          <div aria-hidden="true" className="sea-mist" />
           <ScrollProgress />
           <CursorSpotlight />
           <SiteHeader />

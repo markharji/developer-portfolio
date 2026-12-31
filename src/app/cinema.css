@@ -1,0 +1,335 @@
+/*
+ * Scroll-linked movement, in plain CSS so it runs off the main thread.
+ *
+ * Everything is finished and visible by default. Browsers with scroll-driven
+ * animations play it; others, and visitors who prefer reduced motion, get the
+ * finished frame.
+ */
+:root {
+  /* A camera move: quick to leave, long to settle. */
+  --ease-camera: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Light on a dimmer. */
+  --ease-light: cubic-bezier(0.45, 0.05, 0.2, 1);
+  /* Something heavy that overshoots once and comes to rest. */
+  --ease-weight: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%,
+    1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%,
+    0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+  );
+}
+
+/* ---------- The film ---------- */
+
+/* Panels that stay dark in the light theme sit above the pale mist. */
+.above-mist {
+  position: relative;
+  z-index: 6;
+}
+
+.film-stage {
+  /* `clip`, not `hidden`: a hidden box would become the scroller its own layers measure against. */
+  overflow: clip;
+  isolation: isolate;
+  z-index: 11;
+}
+
+.film-scene,
+.film-layer,
+.film-video {
+  position: absolute;
+  inset: 0;
+}
+
+.film-scene {
+  background: linear-gradient(#0b2529 20%, #12353b 78%);
+  transition:
+    opacity 0.9s var(--ease-light),
+    scale 1.4s var(--ease-camera);
+
+  &[data-hidden] {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+.film-moon span {
+  position: absolute;
+  left: 47%;
+  top: 13%;
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: linear-gradient(#1f5760, #143e45 70%);
+}
+
+.film-layer svg {
+  position: absolute;
+}
+
+.film-far svg {
+  left: -10%;
+  top: 75%;
+  width: 120%;
+  height: 45%;
+}
+
+.film-near svg {
+  left: -15%;
+  top: 83%;
+  width: 130%;
+  height: 40%;
+}
+
+.film-boat .film-hull {
+  /* A wide shot, to set it apart from the close-up in the hero. */
+  left: 60%;
+  top: 41%;
+  height: 42%;
+  transform-origin: 50% 94%;
+}
+
+/* Reaching the film sets the boat rocking; it swings less each time and stops. */
+.film-stage[data-arrived] .film-hull {
+  animation: rock 6.5s linear both;
+}
+
+@keyframes rock {
+  0% { rotate: -7deg; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  20% { rotate: 4.6deg; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  40% { rotate: -3deg; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  60% { rotate: 1.8deg; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  80% { rotate: -0.8deg; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  100% { rotate: 0deg; }
+}
+
+.film-video {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.9s var(--ease-light) 0.15s,
+    visibility 0s 1.05s;
+
+  &[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.15s, 0s;
+  }
+}
+
+.film-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  transition:
+    opacity 0.45s var(--ease-light),
+    translate 0.7s var(--ease-camera),
+    visibility 0s;
+
+  &[data-hidden] {
+    opacity: 0;
+    translate: 0 1rem;
+    visibility: hidden;
+    transition-delay: 0s, 0s, 0.45s;
+  }
+}
+
+/* The button is unpositioned and never scaled, so its hit area is the frame. */
+.film-play span {
+  transition: scale 0.6s var(--ease-weight);
+}
+
+.film-play:hover span {
+  scale: 1.06;
+}
+
+/* The page dims while the film runs. */
+.house-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgb(2 12 14 / 0.86);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease-light);
+
+  &[data-down] {
+    opacity: 1;
+    transition-duration: 1.4s;
+  }
+}
+
+/* ---------- Between sections ---------- */
+
+/* Sections surface through this as they reach the bottom of the screen. */
+.sea-mist {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  height: min(11rem, 18vh);
+  background: linear-gradient(
+    to top,
+    var(--ground),
+    color-mix(in oklab, var(--ground) 72%, transparent) 30%,
+    color-mix(in oklab, var(--ground) 28%, transparent) 62%,
+    transparent
+  );
+  pointer-events: none;
+  /* Only shown where it can also clear at the end of the page. */
+  display: none;
+}
+
+/* Deep light far behind the page, slower than everything in front of it. */
+.sea-light {
+  position: fixed;
+  inset: -10% 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 38rem at 88% 4%, rgb(58 132 138 / 0.3), transparent 70%),
+    radial-gradient(52rem 40rem at 4% 62%, rgb(38 104 110 / 0.26), transparent 70%),
+    radial-gradient(60rem 40rem at 92% 118%, rgb(58 132 138 / 0.28), transparent 70%);
+
+  [data-theme="light"] & {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .film-stage {
+      view-timeline: --film block;
+      /* A sail that opens into the full frame. */
+      animation: open-sail linear both;
+      animation-timeline: --film;
+      animation-range: entry 5% cover 46%;
+    }
+
+    .film-moon { animation: moon linear both; animation-timeline: --film; }
+    .film-far { animation: far linear both; animation-timeline: --film; }
+    .film-boat { animation: sail linear both; animation-timeline: --film; }
+    .film-near { animation: near linear both; animation-timeline: --film; }
+
+    /* Holds back until the mask has cleared the words. */
+    .film-title > * {
+      animation: surface linear both;
+      animation-timeline: --film;
+      animation-range: cover 24% cover 42%;
+    }
+
+    .sea-mist {
+      display: block;
+      animation: clear linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - 26rem) calc(100% - 6rem);
+    }
+
+    .sea-light {
+      animation: descend linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* A section dims as the last of it leaves, and the next one takes over. */
+    .dissolve {
+      animation: dissolve linear both;
+      animation-timeline: view();
+      animation-range: exit 45% exit 92%;
+    }
+
+    /* A panel's mask opens as it arrives. */
+    .unfurl {
+      animation: unfurl var(--ease-camera) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+
+    /* Neighbouring cards travel different distances, then line up. */
+    .settle {
+      animation: settle var(--ease-camera) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* Small marks that move a little slower than the card they sit on. */
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes open-sail {
+  from { clip-path: polygon(9% 24%, 95% 0%, 88% 92%, 16% 100%); }
+  to { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); }
+}
+
+@keyframes moon {
+  from { translate: 0 34%; }
+  to { translate: 0 -10%; }
+}
+
+@keyframes far {
+  from { translate: 5% -3%; }
+  to { translate: -5% 3%; }
+}
+
+@keyframes sail {
+  from { translate: -15% 2%; }
+  to { translate: 14% -1%; }
+}
+
+@keyframes near {
+  from { translate: 11% 9%; }
+  to { translate: -11% -5%; }
+}
+
+@keyframes clear {
+  to { opacity: 0; }
+}
+
+@keyframes descend {
+  from { translate: 0 6%; }
+  to { translate: 0 -9%; }
+}
+
+@keyframes dissolve {
+  to { opacity: 0; }
+}
+
+@keyframes unfurl {
+  from { clip-path: inset(26% 7% 0% round 3rem); }
+  to { clip-path: inset(0% 0% 0% round 1.5rem); }
+}
+
+@keyframes surface {
+  from { opacity: 0; }
+}
+
+@keyframes settle {
+  from { translate: 0 var(--travel, 3rem); }
+}
+
+@keyframes drift {
+  from { translate: 0 1.5rem; }
+  to { translate: 0 -1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-stage[data-arrived] .film-hull {
+    animation: none;
+  }
+
+  .film-scene,
+  .film-title,
+  .film-play span {
+    transition-property: opacity, visibility;
+  }
+
+  .film-scene[data-hidden] {
+    scale: none;
+  }
+}

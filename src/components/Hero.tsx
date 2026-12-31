@@ -16,7 +16,7 @@ export function Hero() {
       aria-labelledby="hero-name"
       className="shell grid gap-4 pt-4 lg:grid-cols-12 lg:pt-6"
     >
-      <div className="flex flex-col justify-center gap-5 py-10 lg:col-span-7 lg:pr-10">
+      <div className="dissolve flex flex-col justify-center gap-5 py-10 lg:col-span-7 lg:pr-10">
         <h1 id="hero-name" className="type-display text-name">
           <StaggerWords text={profile.name} />
         </h1>
