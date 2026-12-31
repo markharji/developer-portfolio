@@ -249,6 +249,7 @@ test("film waits to be played, then dims the page", async ({ page, request }) =>
   await expect(video).toBeVisible();
   await expect(video).toHaveAttribute("controls");
   await expect(video).toBeFocused();
+  await expect(page.locator(".film-stage")).toBeInViewport({ ratio: 0.99 });
   await expect.poll(() => requested.some((url) => url.endsWith(".mp4"))).toBe(true);
 
   // Playback itself depends on the browser's codecs, so drive the events.

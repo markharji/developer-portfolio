@@ -44,6 +44,8 @@ export function Film({ stripes }: { stripes: readonly Stripe[] }) {
 
   const play = () => {
     setIsOpen(true);
+    // Centred, the mask is fully open and the controls are on screen.
+    stage.current?.scrollIntoView({ block: "center" });
     video.current?.focus({ preventScroll: true });
     // Browsers may refuse to play; the native controls are there either way.
     video.current?.play().catch(() => undefined);
