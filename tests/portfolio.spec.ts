@@ -10,6 +10,12 @@ function watchConsole(page: Page): string[] {
   return problems;
 }
 
+// The loading screen has its own tests; everywhere else it counts as seen.
+test.beforeEach(async ({ page }, { titlePath }) => {
+  if (titlePath.includes("loading screen")) return;
+  await page.addInitScript(() => sessionStorage.setItem("intro", "1"));
+});
+
 async function scrollThrough(page: Page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= height; y += 300) {
@@ -322,5 +328,48 @@ test.describe("reduced motion", () => {
     await expect(page.locator(".film-boat")).toHaveCSS("translate", "none");
     await scrollThrough(page);
     expect(problems).toEqual([]);
+  });
+});
+
+test.describe("loading screen", () => {
+  const stage = (page: Page) => page.evaluate(() => document.documentElement.dataset.intro ?? "done");
+
+  test("builds the vinta, sails off, then the name comes in", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("./");
+    const intro = page.getByTestId("intro");
+    await expect(intro).toBeVisible();
+    expect(await stage(page)).toBe("build");
+    const word = page.locator("h1 [data-motion]").first();
+    expect(Number(await word.evaluate((node) => getComputedStyle(node).opacity))).toBe(0);
+    await expect.poll(() => stage(page)).toBe("done");
+    await expect(intro).toBeHidden();
+    await expect(word).toHaveCSS("opacity", "1");
+    expect(problems).toEqual([]);
+  });
+
+  test("shows once per visit", async ({ page }) => {
+    await page.goto("./");
+    await expect.poll(() => stage(page)).toBe("done");
+    await page.reload();
+    expect(await stage(page)).toBe("done");
+    await expect(page.getByTestId("intro")).toBeHidden();
+  });
+
+  test("any key skips it", async ({ page }) => {
+    await page.goto("./");
+    await expect(page.getByTestId("intro")).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(await stage(page)).not.toBe("build");
+  });
+
+  test("stays away from section links and reduced motion", async ({ page }) => {
+    await page.goto("./#skills");
+    await expect(page.getByTestId("intro")).toBeHidden();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto("./?still");
+    await expect(page.getByTestId("intro")).toBeHidden();
+    await expect(page.getByRole("link", { name: "See the work" })).toBeVisible();
   });
 });

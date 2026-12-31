@@ -1,0 +1,180 @@
+/*
+ * The loading screen. `data-intro` on <html> runs it: "build" while the boat
+ * goes together, "leave" while it sails off, then nothing. Without the
+ * attribute it is not displayed at all.
+ */
+.intro {
+  /* Strong curves: one for arriving, one for crossing the screen. */
+  --arrive: cubic-bezier(0.23, 1, 0.32, 1);
+  --cross: cubic-bezier(0.77, 0, 0.175, 1);
+  /* How far the slanted sheet reaches past each side of the screen. */
+  --bleed: 9rem;
+  --wake: clamp(9rem, 24vw, 26rem);
+  --waterline: 24%;
+  --boat: min(44svh, 78vw, 25rem);
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  display: none;
+
+  [data-intro] & {
+    display: block;
+  }
+
+  [data-intro="leave"] & {
+    pointer-events: none;
+  }
+}
+
+.intro-scene {
+  position: absolute;
+  inset: 0;
+
+  [data-intro="leave"] & {
+    animation: intro-cross 1.15s var(--cross) both;
+  }
+}
+
+/* Cut on the slant of the sail, so the page opens along its edge. */
+.intro-sheet {
+  position: absolute;
+  inset: 0 calc(var(--bleed) * -1);
+  transform: skewX(-7deg);
+}
+
+.intro-sheet:first-child {
+  background: var(--ground);
+}
+
+/* The sail's colours trail behind and cross the page last. */
+.intro-wake {
+  position: absolute;
+  inset: 0 calc(100% - 1px) 0 auto;
+  width: var(--wake);
+  display: flex;
+}
+
+.intro-wake span {
+  flex: 1;
+}
+
+.intro-sea {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--waterline) + 1.5rem);
+  overflow: hidden;
+  animation: intro-rise 0.8s var(--arrive) both;
+}
+
+.intro-sea-near {
+  height: calc(var(--waterline) - 1.25rem);
+  animation-delay: 0.06s;
+}
+
+.intro-sea svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 22rem;
+}
+
+/* Each swell slides by exactly two of its waves, so the loop has no seam. */
+.intro-far {
+  width: 160%;
+  fill: var(--swell);
+  animation: intro-far 7s linear infinite;
+}
+
+.intro-near {
+  width: 170%;
+  fill: var(--sea);
+  animation: intro-near 5s linear infinite;
+}
+
+.intro-boat {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--waterline) - 0.75rem);
+  height: var(--boat);
+  overflow: visible;
+  transform-origin: 50% 92%;
+  translate: -50% 0;
+  animation: intro-float 3.2s ease-in-out infinite alternate;
+
+  [data-intro="leave"] & {
+    /* Leans back as the wind takes it. */
+    rotate: -7deg;
+  }
+
+  transition: rotate 0.7s var(--arrive);
+}
+
+.intro-hull {
+  fill: var(--ink);
+  animation: intro-hull 0.6s var(--arrive) 0.12s both;
+}
+
+.intro-mast,
+.intro-spar {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+}
+
+/* The mast's path runs downward; a negative offset draws it from the deck up. */
+.intro-mast {
+  animation: intro-mast 0.45s var(--arrive) 0.38s both;
+}
+
+.intro-spar {
+  animation: intro-spar 0.5s var(--arrive) 0.55s both;
+}
+
+.intro-stripe {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: intro-unroll 0.6s var(--arrive) calc(0.75s + var(--order) * 0.12s) both;
+}
+
+@keyframes intro-cross {
+  to { transform: translateX(calc(100vw + var(--bleed) * 2 + var(--wake))); }
+}
+
+@keyframes intro-rise {
+  from { transform: translateY(100%); }
+}
+
+@keyframes intro-far {
+  to { transform: translateX(-25%); }
+}
+
+@keyframes intro-near {
+  from { transform: translateX(-33.3333%); }
+}
+
+@keyframes intro-float {
+  from { transform: translateY(-0.6%) rotate(-1.2deg); }
+  to { transform: translateY(0.6%) rotate(1.4deg); }
+}
+
+@keyframes intro-hull {
+  from { opacity: 0; transform: translateY(2.5rem); }
+}
+
+@keyframes intro-mast {
+  from { stroke-dashoffset: -1; opacity: 0; }
+  1% { opacity: 1; }
+}
+
+@keyframes intro-spar {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+}
+
+@keyframes intro-unroll {
+  from { transform: scaleY(0); }
+}

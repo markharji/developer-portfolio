@@ -2,8 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Fragment } from "react";
+import { usePageRevealed } from "@/lib/intro";
 import { WORD_DURATION, WORD_STAGGER } from "./timing";
-
 
 interface StaggerWordsProps {
   text: string;
@@ -14,12 +14,14 @@ interface StaggerWordsProps {
   on?: "load" | "view";
 }
 
+const hidden = { opacity: 0, y: "0.45em" };
 const shown = { opacity: 1, y: "0em" };
 
 /** Reveals text word by word. Screen readers get the sentence in one piece. */
 export function StaggerWords({ text, className, delay = 0, on = "load" }: StaggerWordsProps) {
   const reduced = useReducedMotion();
-  const trigger = on === "load" ? { animate: shown } : { whileInView: shown, viewport: { once: true } };
+  const revealed = usePageRevealed();
+  const trigger = on === "load" ? { animate: revealed ? shown : hidden } : { whileInView: shown, viewport: { once: true } };
 
   return (
     <span className={className}>
@@ -30,7 +32,7 @@ export function StaggerWords({ text, className, delay = 0, on = "load" }: Stagge
             <motion.span
               data-motion
               className="inline-block"
-              initial={{ opacity: 0, y: "0.45em" }}
+              initial={hidden}
               {...trigger}
               transition={
                 reduced
