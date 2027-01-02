@@ -373,3 +373,60 @@ test.describe("loading screen", () => {
     await expect(page.getByRole("link", { name: "See the work" })).toBeVisible();
   });
 });
+
+test.describe("sailing game", () => {
+  const openGame = async (page: Page) => {
+    await page.goto("./");
+    await page.locator("#play").scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "Set sail" }).click();
+    await expect(page.locator(".voyage")).toHaveAttribute("data-phase", "sailing");
+  };
+
+  test("steering with the arrow keys reaches the finish line", async ({ page }) => {
+    test.setTimeout(150_000);
+    const problems = watchConsole(page);
+    await openGame(page);
+    const finish = page.getByRole("heading", { name: "You sailed all the way to today" });
+    await page.keyboard.down("ArrowRight");
+    for (let turn = 0; turn < 170 && !(await finish.isVisible()); turn += 1) {
+      await page.keyboard.press(turn % 2 ? "ArrowUp" : "ArrowDown", { delay: 600 });
+    }
+    await page.keyboard.up("ArrowRight");
+    await expect(finish).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sail again" })).toBeFocused();
+    await expect(page.locator(".voyage-log[data-done]")).toHaveCount(5);
+    await page.getByRole("button", { name: "Sail again" }).click();
+    await expect(page.locator(".voyage-log[data-done]")).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test("arrow keys steer the boat and do not scroll the page", async ({ page }) => {
+    await openGame(page);
+    await page.waitForTimeout(600);
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press("ArrowDown", { delay: 300 });
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  });
+
+  test("pauses with Escape and when focus or the view leaves", async ({ page }) => {
+    await openGame(page);
+    const stage = page.locator(".voyage");
+    await page.keyboard.press("Escape");
+    await expect(stage).toHaveAttribute("data-phase", "paused");
+    await expect(page.getByRole("button", { name: "Keep sailing" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(stage).toHaveAttribute("data-phase", "sailing");
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(stage).toHaveAttribute("data-phase", "paused");
+  });
+
+  test("a held pointer pulls the boat along", async ({ page }) => {
+    await openGame(page);
+    await page.waitForTimeout(600);
+    const box = (await page.locator(".voyage").boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.65);
+    await page.mouse.down();
+    await expect(page.locator(".voyage-top")).toContainText(/[1-9]\d*\/\d+/, { timeout: 15_000 });
+    await page.mouse.up();
+  });
+});

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./cinema.css";
 @import "./intro.css";
+@import "./voyage.css";
 
 /* Tokens: deep water by night, plain white by day, five sailcloth colours on both. */
 :root,

@@ -7,6 +7,7 @@ const links = [
   { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
+  { id: "play", label: "Play" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -38,7 +39,7 @@ export function NavLinks() {
   return (
     <ul className="flex sm:gap-1">
       {links.map(({ id, label }) => (
-        <li key={id}>
+        <li key={id} className={id === "play" ? "hidden sm:block" : undefined}>
           <a
             href={`#${id}`}
             aria-current={current === id ? "true" : undefined}

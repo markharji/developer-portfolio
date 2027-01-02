@@ -137,6 +137,20 @@ export const film = {
     "A film with music and no speech. A sailboat gains a stripe for each of Mark's five roles, from Scribe Team in 2016 to ResMan today. It then shows 99.9% uptime, 90%+ code coverage and 6+ years of experience, his frontend, backend, cloud and AI skills, and how to contact him.",
 } as const;
 
+/** The sailing game. Each log line says in a few words what the job was. */
+export const game = {
+  title: "Sail through my career",
+  intro:
+    "Steer the vinta from my first job to today. Pick up the skills I used at each company, and keep clear of the rocks and the bugs.",
+  log: {
+    scribe: "Built responsive websites and ran their servers.",
+    concentrix: "Moved spreadsheets into structured SQL.",
+    "red-asia": "Reached 90%+ code coverage and automated delivery.",
+    canapii: "Shipped APIs and live analytics for online events.",
+    resman: "Shipping AI features at 99.9% uptime.",
+  } satisfies Record<RoleId, string>,
+} as const;
+
 export const metrics = {
   uptime: {
     value: "99.9%",
